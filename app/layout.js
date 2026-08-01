@@ -59,6 +59,9 @@ export const metadata = {
     icon: '/menu.svg',
     apple: '/menu.svg',
   },
+  verification: {
+    google: 'jz_P257ZLIAhDUsXhwB_6RkLAvpiDExfsxjpLKUyMHM',
+  },
   openGraph: {
     title: 'Almers Food - Toko Frozen Food Terlengkap & Halal Banyuwangi',
     description:
