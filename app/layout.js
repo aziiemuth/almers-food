@@ -3,6 +3,7 @@ import './globals.css';
 import StyledComponentsRegistry from '@/lib/registry';
 import ClientLayout from '@/components/ClientLayout';
 import JsonLd from '@/components/JsonLd';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 
 const poppins = Poppins({
   subsets: ['latin'],
@@ -105,9 +106,6 @@ export const metadata = {
       'max-snippet': -1,
     },
   },
-  verification: {
-    google: 'jz_P257ZLIAhDUsXhwB_6RkLAvpiDExfsxjpLKUyMHM',
-  },
   other: {
     'geo.region': 'ID-JI',
     'geo.placename': 'Banyuwangi, Jawa Timur',
@@ -124,6 +122,7 @@ export default function RootLayout({ children }) {
         <StyledComponentsRegistry>
           <ClientLayout>{children}</ClientLayout>
         </StyledComponentsRegistry>
+        <SpeedInsights />
       </body>
     </html>
   );
