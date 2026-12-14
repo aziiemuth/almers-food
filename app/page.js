@@ -1,867 +1,1085 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import styled from 'styled-components';
 import { motion } from 'framer-motion';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import { Autoplay, Pagination, EffectFade } from 'swiper/modules';
-import { Leaf, ChefHat, Truck, ThumbsUp, ShoppingBag } from 'lucide-react';
-import { FaStar, FaWhatsapp, FaQuoteLeft } from 'react-icons/fa';
+import {
+  ShoppingBag,
+  ChevronLeft,
+  ChevronRight,
+  Pause,
+  Play,
+  MapPin,
+  Clock,
+  ExternalLink,
+} from 'lucide-react';
+import { FaWhatsapp } from 'react-icons/fa';
 import AnimatedSection from '@/components/AnimatedSection';
-import dynamic from 'next/dynamic';
-
-const OrderModal = dynamic(() => import('@/components/OrderModal'), { ssr: false });
 import { products, featuredProductIds } from '@/data/products';
 import { formatRupiah } from '@/lib/formatRupiah';
-import 'swiper/css';
-import 'swiper/css/pagination';
-import 'swiper/css/effect-fade';
 
-/* ===== HERO ===== */
-const HeroSection = styled.section`
-  position: relative;
-  min-height: 78vh;
-  display: flex;
-  align-items: center;
-  overflow: hidden;
+const OrderModal = dynamic(() => import('@/components/OrderModal'), { ssr: false });
 
-  .swiper {
-    width: 100%;
-    height: 78vh;
-  }
-
-  .swiper-pagination-bullet {
-    background: #FFFFFF;
-    opacity: 0.5;
-    width: 10px;
-    height: 10px;
-  }
-
-  .swiper-pagination-bullet-active {
-    opacity: 1;
-    background: ${({ theme }) => theme.colors.supporting};
-    width: 28px;
-    border-radius: 5px;
-  }
-`;
-
-const HeroSlide = styled.div`
-  position: relative;
-  width: 100%;
-  height: 78vh;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-`;
-
-const HeroOverlay = styled.div`
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: ${({ theme }) => theme.colors.heroOverlay};
-  z-index: 1;
-`;
-
-const HeroContent = styled(motion.div)`
-  text-align: left;
-  z-index: 2;
+/* ===== SHARED CONTAINER & SECTION RHYTHM ===== */
+const Container = styled.div`
+  max-width: 1280px;
+  margin: 0 auto;
   padding: 0 24px;
-  max-width: 760px;
-  width: min(1200px, 100%);
-  margin: 0 auto;
 
   @media (max-width: 768px) {
-    text-align: center;
+    padding: 0 16px;
   }
 `;
 
-const HeroTitle = styled.h1`
-  font-family: 'Playfair Display', serif;
-  font-size: clamp(2.2rem, 5vw, 4.6rem);
-  font-weight: 700;
-  color: #FFFFFF;
-  margin-bottom: 18px;
-  line-height: 1.05;
-  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.2);
-
-  @media (max-width: 768px) {
-    font-size: 2rem;
-    line-height: 1.2;
-    margin-bottom: 12px;
-  }
-`;
-
-const HeroSubtitle = styled.p`
-  font-size: 1.05rem;
-  color: rgba(255, 255, 255, 0.9);
-  margin-bottom: 32px;
-  font-family: 'Poppins', sans-serif;
-  max-width: 560px;
-
-  @media (max-width: 768px) {
-    font-size: 0.9rem;
-    margin-bottom: 24px;
-    margin-left: auto;
-    margin-right: auto;
-    padding: 0 10px;
-  }
-`;
-
-const HeroCTAs = styled.div`
-  display: flex;
-  gap: 14px;
-  justify-content: flex-start;
-  flex-wrap: wrap;
-
-  @media (max-width: 768px) {
-    flex-direction: column;
-    align-items: stretch;
-    width: 100%;
-    gap: 12px;
-  }
-`;
-
-const PrimaryButton = styled(motion.a)`
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 14px 28px;
-  background: #25D366;
-  color: #FFFFFF;
-  font-size: 0.95rem;
-  font-weight: 600;
-  border-radius: 10px;
-  text-decoration: none;
-  font-family: 'Poppins', sans-serif;
-  transition: all 0.3s ease;
-  border: none;
-  cursor: pointer;
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(37, 211, 102, 0.35);
-  }
-
-  @media (max-width: 768px) {
-    justify-content: center;
-  }
-`;
-
-const SecondaryButton = styled(motion.create(Link))`
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 14px 28px;
-  background: rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(10px);
-  color: #FFFFFF;
-  font-size: 0.95rem;
-  font-weight: 600;
-  border-radius: 10px;
-  text-decoration: none;
-  font-family: 'Poppins', sans-serif;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  transition: all 0.3s ease;
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.25);
-    transform: translateY(-2px);
-  }
-
-  @media (max-width: 768px) {
-    justify-content: center;
-  }
-`;
-
-/* ===== FEATURES ===== */
-const Section = styled.section`
-  padding: 72px 24px;
-  max-width: 1200px;
-  margin: 0 auto;
-
-  @media (max-width: 768px) {
-    padding: 40px 16px;
-  }
-`;
-
-const SectionTitle = styled.h2`
-  font-family: 'Playfair Display', serif;
-  font-size: 2rem;
-  font-weight: 700;
-  color: ${({ theme }) => theme.colors.text};
-  text-align: center;
-  margin-bottom: 12px;
-
-  @media (max-width: 768px) {
-    font-size: 1.6rem;
-  }
-`;
-
-const SectionSubtitle = styled.p`
-  text-align: center;
-  font-size: 0.95rem;
-  color: ${({ theme }) => theme.colors.textSecondary};
-  max-width: 550px;
-  margin: 0 auto 48px;
-  line-height: 1.7;
-`;
-
-const FeaturesGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
-
-  @media (max-width: 768px) {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 14px;
-  }
-`;
-
-const FeatureCard = styled(motion.div)`
-  text-align: center;
-  padding: 28px 20px;
-  background: ${({ theme }) => theme.colors.cardBg};
-  border-radius: 8px;
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  transition: all 0.3s ease;
-
-  &:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 30px ${({ theme }) => theme.colors.shadow};
-    border-color: ${({ theme }) => theme.colors.supporting};
-  }
-`;
-
-const FeatureIcon = styled.div`
-  width: 56px;
-  height: 56px;
-  border-radius: 8px;
-  background: ${({ theme }) => theme.colors.badgeBg};
-  color: ${({ theme }) => theme.colors.primary};
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 14px;
-`;
-
-const FeatureTitle = styled.h3`
-  font-family: 'Poppins', sans-serif;
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: ${({ theme }) => theme.colors.text};
-  margin-bottom: 6px;
-`;
-
-const FeatureDesc = styled.p`
-  font-size: 0.8rem;
-  color: ${({ theme }) => theme.colors.textMuted};
-  line-height: 1.5;
-`;
-
-/* ===== PRODUCTS ===== */
-const ProductsGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-
-  @media (max-width: 900px) {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  @media (max-width: 500px) {
-    grid-template-columns: 1fr;
-    max-width: 400px;
-    margin: 0 auto;
-  }
-`;
-
-const ProductCard = styled(motion.div)`
-  background: ${({ theme }) => theme.colors.cardBg};
-  border-radius: 8px;
-  overflow: hidden;
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  transition: all 0.3s ease;
-
-  &:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 12px 40px ${({ theme }) => theme.colors.shadowMd};
-    border-color: ${({ theme }) => theme.colors.supporting};
-  }
-`;
-
-const ProductImageWrapper = styled.div`
+const SectionBlock = styled.section`
+  padding: clamp(4rem, 8vw, 7.5rem) 0;
   position: relative;
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  background: ${({ theme }) => theme.colors.borderLight};
-  overflow: hidden;
 `;
 
-const ProductInfo = styled.div`
-  padding: 18px 20px 20px;
-`;
-
-const ProductName = styled.h3`
-  font-family: 'Playfair Display', serif;
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: ${({ theme }) => theme.colors.text};
-  margin-bottom: 4px;
-`;
-
-const ProductContents = styled.span`
-  font-size: 0.75rem;
-  color: ${({ theme }) => theme.colors.textMuted};
-`;
-
-const ProductPrice = styled.p`
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: ${({ theme }) => theme.colors.primary};
-  margin: 10px 0 14px;
-`;
-
-const OrderButton = styled(motion.button)`
-  width: 100%;
-  padding: 12px;
-  border: none;
-  border-radius: 8px;
-  background: ${({ theme }) => theme.colors.primary};
-  color: ${({ theme }) => theme.colors.textOnPrimary};
-  font-size: 0.85rem;
-  font-weight: 600;
-  font-family: 'Poppins', sans-serif;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  transition: background 0.3s ease;
-
-  &:hover {
-    background: ${({ theme }) => theme.colors.secondary};
-  }
-`;
-
-/* ===== WHY US ===== */
-const WhySection = styled.section`
-  padding: 80px 24px;
-  background: ${({ theme }) => theme.colors.cardBg};
+const ContrastBand = styled.section`
+  padding: clamp(4rem, 8vw, 7rem) 0;
+  background: ${({ theme }) => theme.colors.midnight};
   border-top: 1px solid ${({ theme }) => theme.colors.border};
   border-bottom: 1px solid ${({ theme }) => theme.colors.border};
-
-  @media (max-width: 768px) {
-    padding: 40px 16px;
-  }
 `;
 
-const WhyContent = styled.div`
-  max-width: 700px;
-  margin: 0 auto;
-  text-align: center;
-`;
-
-const WhyText = styled.p`
-  font-size: 1.05rem;
-  color: ${({ theme }) => theme.colors.textSecondary};
-  line-height: 1.9;
-  margin-top: 20px;
-
-  @media (max-width: 768px) {
-    font-size: 0.95rem;
-  }
-`;
-
-/* ===== TESTIMONIALS ===== */
-const TestimonialCard = styled.div`
-  background: ${({ theme }) => theme.colors.cardBg};
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  border-radius: 8px;
-  padding: 28px;
-  height: 100%;
-`;
-
-const QuoteIcon = styled.div`
-  color: ${({ theme }) => theme.colors.supporting};
-  margin-bottom: 12px;
-  opacity: 0.5;
-`;
-
-const TestimonialText = styled.p`
-  font-size: 0.9rem;
-  color: ${({ theme }) => theme.colors.textSecondary};
-  line-height: 1.7;
-  margin-bottom: 16px;
-  font-style: italic;
-`;
-
-const TestimonialAuthor = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 10px;
-`;
-
-const TestiAvatar = styled.div`
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: ${({ theme }) => theme.colors.badgeBg};
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 0.85rem;
+const EyebrowMeta = styled.p`
+  font-family: ${({ theme }) => theme.fonts.mono};
+  font-size: 0.78rem;
   color: ${({ theme }) => theme.colors.primary};
-`;
-
-const TestiName = styled.span`
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: ${({ theme }) => theme.colors.text};
-`;
-
-const Stars = styled.div`
-  display: flex;
-  gap: 2px;
-  color: ${({ theme }) => theme.colors.starColor};
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   margin-bottom: 12px;
 `;
 
-const TestimonialsSection = styled.section`
-  padding: 80px 24px;
-  max-width: 1200px;
-  margin: 0 auto;
+const SectionHeading = styled.h2`
+  font-family: ${({ theme }) => theme.fonts.display};
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: ${({ theme }) => theme.colors.text};
+  max-width: 24ch;
+  margin-bottom: 14px;
+`;
 
-  .swiper-slide {
-    height: auto;
-  }
+const SectionLead = styled.p`
+  font-size: 1rem;
+  line-height: 1.65;
+  color: ${({ theme }) => theme.colors.textSecondary};
+  max-width: 62ch;
+`;
+
+/* ===== HERO: SPLIT SCREEN TENEBRISM ===== */
+const HeroSection = styled.section`
+  position: relative;
+  min-height: calc(100dvh - 72px);
+  display: flex;
+  align-items: center;
+  padding: 40px 0 56px;
+  overflow: hidden;
+  border-bottom: 1px solid ${({ theme }) => theme.colors.borderLight};
 
   @media (max-width: 768px) {
-    padding: 40px 16px;
+    min-height: auto;
+    padding: 28px 0 48px;
   }
 `;
 
-/* ===== SEO INFO SECTION ===== */
-const SeoSection = styled.section`
-  padding: 70px 24px;
-  max-width: 1200px;
-  margin: 0 auto;
+const HeroSpotlightGlow = styled.div`
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 72% 48%,
+    rgba(245, 213, 160, 0.14) 0%,
+    rgba(58, 42, 26, 0.22) 34%,
+    rgba(5, 5, 5, 0) 68%
+  );
+  pointer-events: none;
 
-  @media (max-width: 768px) {
-    padding: 40px 16px;
+  @media (max-width: 900px) {
+    background: radial-gradient(
+      circle at 50% 72%,
+      rgba(245, 213, 160, 0.13) 0%,
+      rgba(58, 42, 26, 0.2) 40%,
+      rgba(5, 5, 5, 0) 74%
+    );
   }
 `;
 
-const SeoGrid = styled.div`
+const HeroGrid = styled.div`
+  position: relative;
+  z-index: 1;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   gap: 48px;
-  align-items: start;
-  margin-top: 40px;
+  align-items: center;
 
-  @media (max-width: 768px) {
-    grid-template-columns: 1fr;
+  @media (max-width: 960px) {
+    grid-template-columns: minmax(0, 1fr);
     gap: 32px;
   }
 `;
 
-const SeoBlock = styled.div`
+const HeroCopy = styled(motion.div)`
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+`;
+
+const HeroTitle = styled.h1`
+  font-family: ${({ theme }) => theme.fonts.display};
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  color: ${({ theme }) => theme.colors.text};
+  text-shadow: 0 8px 32px rgba(0, 0, 0, 0.85);
+  margin-bottom: 18px;
+  max-width: 15ch;
+`;
+
+const HeroSubtitle = styled.p`
+  font-size: 1rem;
+  line-height: 1.65;
+  color: ${({ theme }) => theme.colors.textSecondary};
+  max-width: 54ch;
+  margin-bottom: 28px;
+`;
+
+const HeroActions = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  width: 100%;
+
+  @media (max-width: 540px) {
+    flex-direction: column;
+  }
+`;
+
+const PrimaryCTA = styled.a`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 12px 24px;
+  border-radius: ${({ theme }) => theme.radius.md};
+  background: ${({ theme }) => theme.colors.accent};
+  color: ${({ theme }) => theme.colors.textOnAccent};
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    background: ${({ theme }) => theme.colors.accentHover};
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+  }
+`;
+
+const SecondaryCTA = styled(Link)`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 12px 24px;
+  border-radius: ${({ theme }) => theme.radius.md};
+  border: 1.5px solid ${({ theme }) => theme.colors.borderStrong};
+  background: transparent;
+  color: ${({ theme }) => theme.colors.text};
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+
+  &:hover {
+    border-color: ${({ theme }) => theme.colors.primary};
+    background: ${({ theme }) => theme.colors.surfaceHover};
+    transform: translateY(-2px);
+  }
+`;
+
+const SecondaryExternalCTA = styled.a`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 12px 24px;
+  border-radius: ${({ theme }) => theme.radius.md};
+  border: 1.5px solid ${({ theme }) => theme.colors.borderStrong};
+  background: transparent;
+  color: ${({ theme }) => theme.colors.text};
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+
+  &:hover {
+    border-color: ${({ theme }) => theme.colors.primary};
+    background: ${({ theme }) => theme.colors.surfaceHover};
+    transform: translateY(-2px);
+  }
+`;
+
+const HeroFactsStrip = styled.div`
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid ${({ theme }) => theme.colors.border};
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 28px;
+  width: 100%;
+`;
+
+const HeroFact = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  span.label {
+    font-family: ${({ theme }) => theme.fonts.mono};
+    font-size: 0.72rem;
+    color: ${({ theme }) => theme.colors.textMuted};
+    text-transform: uppercase;
+  }
+
+  span.value {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: ${({ theme }) => theme.colors.primary};
+  }
+`;
+
+/* ===== HERO VISUAL STAGE ===== */
+const StageCard = styled.div`
+  min-width: 0;
+  background: ${({ theme }) => theme.colors.surface};
+  border: 1px solid ${({ theme }) => theme.colors.border};
+  border-radius: ${({ theme }) => theme.radius.md};
+  overflow: hidden;
+  box-shadow: ${({ theme }) => theme.colors.shadowLift};
+`;
+
+const StageImageBox = styled.div`
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #0b0907;
+  overflow: hidden;
+`;
+
+const StageVignette = styled.div`
+  position: absolute;
+  inset: 0;
+  background: ${({ theme }) => theme.colors.vignette};
+  pointer-events: none;
+`;
+
+const StageBar = styled.div`
+  padding: 16px 20px;
+  background: ${({ theme }) => theme.colors.surfaceElevated};
+  border-top: 1px solid ${({ theme }) => theme.colors.border};
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+
+  @media (max-width: 480px) {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+`;
+
+const StageCaption = styled.div`
+  min-width: 0;
+
+  p.title {
+    font-family: ${({ theme }) => theme.fonts.display};
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: ${({ theme }) => theme.colors.text};
+    line-height: 1.2;
+  }
+
+  p.desc {
+    font-size: 0.84rem;
+    color: ${({ theme }) => theme.colors.textMuted};
+    margin-top: 2px;
+  }
+`;
+
+const StageControls = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+`;
+
+const SlideIndex = styled.span`
+  font-family: ${({ theme }) => theme.fonts.mono};
+  font-size: 0.78rem;
+  color: ${({ theme }) => theme.colors.primary};
+  margin-right: 4px;
+`;
+
+const StageIconButton = styled.button`
+  width: 44px;
+  height: 44px;
+  border-radius: ${({ theme }) => theme.radius.md};
+  border: 1px solid ${({ theme }) => theme.colors.borderStrong};
+  background: ${({ theme }) => theme.colors.surface};
+  color: ${({ theme }) => theme.colors.text};
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+
+  &:hover {
+    border-color: ${({ theme }) => theme.colors.primary};
+    background: ${({ theme }) => theme.colors.surfaceHover};
+  }
+`;
+
+/* ===== ZIG-ZAG KITCHEN HIGHLIGHTS ===== */
+const ZigZagList = styled.div`
+  margin-top: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(3rem, 6vw, 5.5rem);
+`;
+
+const ZigZagRow = styled.article`
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: center;
+
+  @media (max-width: 768px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+`;
+
+const ZigZagMedia = styled.div`
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: ${({ theme }) => theme.radius.md};
+  overflow: hidden;
+  border: 1px solid ${({ theme }) => theme.colors.border};
+  background: ${({ theme }) => theme.colors.surface};
+  order: ${({ $reverse }) => ($reverse ? 2 : 1)};
+
+  @media (max-width: 768px) {
+    order: 1;
+  }
+`;
+
+const ZigZagBody = styled.div`
+  order: ${({ $reverse }) => ($reverse ? 1 : 2)};
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+
+  @media (max-width: 768px) {
+    order: 2;
+  }
+`;
+
+const RowNumber = styled.span`
+  font-family: ${({ theme }) => theme.fonts.mono};
+  font-size: 0.82rem;
+  color: ${({ theme }) => theme.colors.primary};
+  padding-bottom: 6px;
+  border-bottom: 1px solid ${({ theme }) => theme.colors.accent};
+  margin-bottom: 14px;
+`;
+
+const RowTitle = styled.h3`
+  font-family: ${({ theme }) => theme.fonts.display};
+  font-size: clamp(1.6rem, 2.8vw, 2.2rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: ${({ theme }) => theme.colors.text};
+  margin-bottom: 12px;
+`;
+
+const RowDesc = styled.p`
+  font-size: 0.96rem;
+  line-height: 1.7;
+  color: ${({ theme }) => theme.colors.textSecondary};
+  max-width: 52ch;
+`;
+
+/* ===== ASYMMETRIC FEATURED MENU SHOWCASE ===== */
+const ShowcaseHeader = styled.div`
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 36px;
+`;
+
+const AsymmetricMenuGrid = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: 24px;
+  align-items: stretch;
+
+  @media (max-width: 900px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+`;
+
+const HeroProductCard = styled.article`
+  background: ${({ theme }) => theme.colors.surfaceElevated};
+  border: 1px solid ${({ theme }) => theme.colors.border};
+  border-radius: ${({ theme }) => theme.radius.md};
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+
+  &:hover {
+    border-color: ${({ theme }) => theme.colors.primary};
+    transform: translateY(-2px);
+  }
+`;
+
+const HeroProductMedia = styled.div`
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #0d0b09;
+  overflow: hidden;
+`;
+
+const HeroProductBody = styled.div`
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+`;
+
+const StackedCardsColumn = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+`;
+
+const CompactProductCard = styled.article`
+  background: ${({ theme }) => theme.colors.surfaceElevated};
+  border: 1px solid ${({ theme }) => theme.colors.border};
+  border-radius: ${({ theme }) => theme.radius.md};
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  flex: 1;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+
+  &:hover {
+    border-color: ${({ theme }) => theme.colors.primary};
+    transform: translateY(-2px);
+  }
+
+  @media (max-width: 560px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+`;
+
+const CompactMedia = styled.div`
+  position: relative;
+  width: 100%;
+  min-height: 168px;
+  aspect-ratio: 1 / 1;
+  background: #0d0b09;
+
+  @media (max-width: 560px) {
+    aspect-ratio: 4 / 3;
+  }
+`;
+
+const CompactBody = styled.div`
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   gap: 12px;
 `;
 
-const SeoBlockTitle = styled.h3`
-  font-family: 'Playfair Display', serif;
-  font-size: 1.2rem;
+const ProductMeta = styled.span`
+  font-family: ${({ theme }) => theme.fonts.mono};
+  font-size: 0.76rem;
+  color: ${({ theme }) => theme.colors.primary};
+  display: inline-block;
+  margin-bottom: 6px;
+`;
+
+const ProductTitle = styled.h3`
+  font-family: ${({ theme }) => theme.fonts.display};
+  font-size: 1.5rem;
   font-weight: 700;
   color: ${({ theme }) => theme.colors.text};
+  line-height: 1.15;
+  margin-bottom: 8px;
 `;
 
-const SeoBlockText = styled.p`
+const ProductDesc = styled.p`
   font-size: 0.9rem;
   color: ${({ theme }) => theme.colors.textSecondary};
-  line-height: 1.8;
+  line-height: 1.6;
+  margin-bottom: 16px;
 `;
 
-const SeoInfoList = styled.ul`
-  list-style: none;
-  padding: 0;
-  margin: 0;
+const ProductFooter = styled.div`
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+`;
+
+const PriceTag = styled.span`
+  font-family: ${({ theme }) => theme.fonts.mono};
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: ${({ theme }) => theme.colors.primary};
+`;
+
+const OrderBtn = styled.button`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: none;
+  border-radius: ${({ theme }) => theme.radius.md};
+  background: ${({ theme }) => theme.colors.accent};
+  color: ${({ theme }) => theme.colors.textOnAccent};
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+
+  &:hover {
+    background: ${({ theme }) => theme.colors.accentHover};
+    transform: translateY(-1px);
+  }
+`;
+
+/* ===== CONTRAST COMMITMENT BAND ===== */
+const CommitmentGrid = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: 48px;
+  align-items: start;
+
+  @media (max-width: 840px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+`;
+
+const CommitmentList = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 8px;
 `;
 
-const SeoInfoItem = styled.li`
-  font-size: 0.9rem;
-  color: ${({ theme }) => theme.colors.textSecondary};
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  line-height: 1.6;
+const CommitmentRow = styled.div`
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 16px;
+  padding: 20px 0;
+  border-bottom: 1px solid ${({ theme }) => theme.colors.border};
 
-  &::before {
-    content: '✓';
-    color: ${({ theme }) => theme.colors.primary};
-    font-weight: 700;
-    flex-shrink: 0;
-    margin-top: 1px;
+  &:first-child {
+    border-top: 1px solid ${({ theme }) => theme.colors.border};
   }
 `;
 
-const SeoLink = styled.a`
+const CommitmentNum = styled.span`
+  font-family: ${({ theme }) => theme.fonts.mono};
+  font-size: 0.85rem;
   color: ${({ theme }) => theme.colors.primary};
-  text-decoration: none;
-  font-weight: 600;
+  padding-top: 3px;
+`;
 
-  &:hover {
-    text-decoration: underline;
+const CommitmentText = styled.div`
+  h3 {
+    font-family: ${({ theme }) => theme.fonts.display};
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: ${({ theme }) => theme.colors.text};
+    margin-bottom: 4px;
+  }
+
+  p {
+    font-size: 0.92rem;
+    color: ${({ theme }) => theme.colors.textSecondary};
+    line-height: 1.65;
   }
 `;
 
-const MapWrapper = styled.div`
+const BandLinks = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+`;
+
+/* ===== LOCATION & DIRECT ORDER ===== */
+const LocationGrid = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 40px;
+  align-items: stretch;
+
+  @media (max-width: 860px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+`;
+
+const MapFrameBox = styled.div`
   width: 100%;
-  border-radius: 8px;
+  aspect-ratio: 4 / 3;
+  border-radius: ${({ theme }) => theme.radius.md};
   overflow: hidden;
   border: 1px solid ${({ theme }) => theme.colors.border};
-  box-shadow: 0 8px 30px ${({ theme }) => theme.colors.shadow};
-  aspect-ratio: 4 / 3;
-  transition: box-shadow 0.3s ease;
+  background: ${({ theme }) => theme.colors.surface};
 
-  &:hover {
-    box-shadow: 0 12px 40px ${({ theme }) => theme.colors.shadowMd};
-  }
-
-  @media (max-width: 768px) {
-    aspect-ratio: 16 / 9;
+  @media (max-width: 600px) {
+    aspect-ratio: 16 / 10;
   }
 `;
 
-const ViewAllWrapper = styled.div`
-  text-align: center;
-  margin-top: 40px;
-`;
+const VisitCard = styled.div`
+  background: ${({ theme }) => theme.colors.surfaceElevated};
+  border: 1px solid ${({ theme }) => theme.colors.border};
+  border-radius: ${({ theme }) => theme.radius.md};
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
 
-const ViewAllButton = styled(motion.create(Link))`
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 14px 32px;
-  background: transparent;
-  border: 2px solid ${({ theme }) => theme.colors.primary};
-  color: ${({ theme }) => theme.colors.primary};
-  font-size: 0.95rem;
-  font-weight: 600;
-  border-radius: 10px;
-  text-decoration: none;
-  font-family: 'Poppins', sans-serif;
-  transition: all 0.3s ease;
-
-  &:hover {
-    background: ${({ theme }) => theme.colors.primary};
-    color: ${({ theme }) => theme.colors.textOnPrimary};
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px ${({ theme }) => theme.colors.shadow};
-  }
-
-  @media (max-width: 768px) {
-    width: 100%;
-    justify-content: center;
+  @media (max-width: 540px) {
+    padding: 24px 18px;
   }
 `;
 
-/* ===== CONTACT CTA ===== */
-const ContactCTA = styled.section`
-  padding: 60px 24px;
-  text-align: center;
-`;
+const InfoItem = styled.div`
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  color: ${({ theme }) => theme.colors.textSecondary};
+  font-size: 0.92rem;
+  line-height: 1.65;
 
-const CTAButton = styled(motion.a)`
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 16px 36px;
-  background: #25D366;
-  color: #FFFFFF;
-  font-size: 1rem;
-  font-weight: 600;
-  border-radius: 10px;
-  text-decoration: none;
-  font-family: 'Poppins', sans-serif;
-  margin-top: 16px;
-  transition: all 0.3s ease;
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(37, 211, 102, 0.35);
+  svg {
+    flex-shrink: 0;
+    margin-top: 4px;
+    color: ${({ theme }) => theme.colors.primary};
   }
 `;
 
-/* ===== DATA ===== */
 const heroSlides = [
   {
-    title: 'Frozen Food Praktis, Rasa Tetap Berkelas',
-    subtitle: 'Nikmati kelezatan frozen food premium yang siap masak kapan saja.',
-    image: '/foto/Background Slider 1.png',
-  },
-  {
-    title: 'Siap Masak, Siap Nikmat',
-    subtitle: 'Tinggal goreng atau panggang, aromanya langsung bikin lapar.',
-    image: '/foto/Background Slider 2.png',
-  },
-  {
-    title: 'Bisa Kirim Luar Kota, Aman dan Rapi',
-    subtitle: 'Packaging khusus frozen, sampai tujuan tetap segar dan aman.',
+    title: 'Samosa & Camilan Gurih Siap Goreng',
+    desc: 'Kulit renyah dengan isian padat berempah, langsung dari dapur Lateng.',
     image: '/foto/Background Slider 3.png',
+    alt: 'Sajian Samosa Almers Food dengan bumbu rempah',
+  },
+  {
+    title: 'Roti Maryam Lembut Berlapis',
+    desc: 'Dipanggang hangat di teflon, cocok dengan selai manis atau gurih.',
+    image: '/foto/Background Slider 2.png',
+    alt: 'Aneka penyajian Roti Maryam Almers Food',
+  },
+  {
+    title: 'Almers Food Banyuwangi',
+    desc: 'Produsen makanan beku rumahan di Jl. Belitung No.65, Lateng.',
+    image: '/foto/Background Slider 1.png',
+    alt: 'Identitas resmi Almers Food Banyuwangi',
   },
 ];
 
-const features = [
-  { icon: Leaf, title: 'Fresh & Higienis', desc: 'Dibuat bersih dari bahan segar pilihan' },
-  { icon: ChefHat, title: 'Siap Masak', desc: 'Tinggal goreng atau panggang 5 menit' },
-  { icon: Truck, title: 'Bisa Antar Luar Kota', desc: 'Packaging aman untuk pengiriman jauh' },
-  { icon: ThumbsUp, title: 'Rasa Konsisten', desc: 'Kualitas terjaga di setiap batch' },
+const kitchenHighlights = [
+  {
+    num: '01 / PROSES RUMAHAN',
+    title: 'Adonan Berlapis Buatan Tangan',
+    desc: 'Setiap lembar Roti Maryam dan kulit Pastel diuleni langsung di dapur keluarga kami di Lateng tanpa mesin pabrikan masif, menjaga tekstur empuk di dalam dan renyah saat dipanggang atau digoreng.',
+    image: '/foto/Roti Maryam Ori.png',
+    alt: 'Roti Maryam Original Almers Food di atas piring saji hitam',
+  },
+  {
+    num: '02 / PRAKTIS SETIAP HARI',
+    title: 'Lima Menit dari Freezer ke Meja Makan',
+    desc: 'Dirancang untuk stok sarapan keluarga, bekal kerja, maupun suguhan tamu mendadak. Cukup keluarkan dari freezer, diamkan sejenak, lalu goreng atau panggang hingga keemasan.',
+    image: '/foto/Pastel.jpg',
+    alt: 'Pastel isi sayur dan bihun Almers Food siap saji',
+  },
+  {
+    num: '03 / PENGEMASAN AMAN',
+    title: 'Siap Antar Banyuwangi dan Luar Kota',
+    desc: 'Area Banyuwangi Kota gratis ongkos kirim. Untuk pengiriman ke luar kota, produk dikemas rapat menggunakan boks styrofoam, ice gel, dan lapisan kardus tebal.',
+    image: '/foto/Samosa.jpeg',
+    alt: 'Samosa goreng renyah dengan isian daging dan sayuran',
+  },
 ];
 
-const testimonials = [
-  { name: 'Mbak Rina', initial: 'R', text: 'Roti Maryamnya lembut banget, anak-anak langsung minta lagi!' },
-  { name: 'Pak Dimas', initial: 'D', text: 'Samosanya padat, isiannya kerasa. Ini sih yang bikin nagih.' },
-  { name: 'Ibu Sari', initial: 'S', text: 'Packaging luar kota aman banget, sampai rumah masih rapi.' },
-  { name: 'Kak Ayu', initial: 'A', text: 'Pastelnya renyah, isian gurih, cocok buat arisan!' },
-  { name: 'Mas Budi', initial: 'B', text: 'Kroketnya lembut, creamy, nggak bikin eneg. Top!' },
+const commitments = [
+  {
+    num: '01',
+    title: 'Bahan Segar Pilihan',
+    desc: 'Sayuran, daging cincang, coklat, dan mentega disiapkan segar di setiap jadwal produksi dapur.',
+  },
+  {
+    num: '02',
+    title: 'Dapur Higienis dan Halal',
+    desc: 'Pengolahan bersih dengan peralatan terpisah dan bahan baku halal untuk seluruh varian menu.',
+  },
+  {
+    num: '03',
+    title: 'Tanpa Pengawet Sintetis',
+    desc: 'Keawetan produk dijaga secara alami melalui pembekuan cepat dan penyimpanan freezer yang stabil.',
+  },
+  {
+    num: '04',
+    title: 'Pemesanan Langsung Tanpa Perantara',
+    desc: 'Konsultasi varian, stok harian, dan jadwal pengantaran langsung dengan pemilik dapur melalui WhatsApp.',
+  },
 ];
 
-const featuredProducts = featuredProductIds.map((id) => products.find((p) => p.id === id));
+const featuredProducts = featuredProductIds
+  .map((id) => products.find((p) => p.id === id))
+  .filter(Boolean);
 
 export default function HomePage() {
+  const [slideIndex, setSlideIndex] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(true);
   const [orderProduct, setOrderProduct] = useState(null);
+
+  useEffect(() => {
+    if (!isPlaying) return undefined;
+    const timer = setInterval(() => {
+      setSlideIndex((prev) => (prev + 1) % heroSlides.length);
+    }, 5500);
+    return () => clearInterval(timer);
+  }, [isPlaying]);
+
+  const currentSlide = heroSlides[slideIndex];
+  const primaryFeatured = featuredProducts[0];
+  const secondaryFeatured = featuredProducts.slice(1, 3);
+
+  const handlePrevSlide = () => {
+    setSlideIndex((prev) => (prev - 1 + heroSlides.length) % heroSlides.length);
+  };
+
+  const handleNextSlide = () => {
+    setSlideIndex((prev) => (prev + 1) % heroSlides.length);
+  };
 
   return (
     <>
-      {/* HERO */}
+      {/* 1. SPLIT-SCREEN TENEBRISM HERO */}
       <HeroSection>
-        <Swiper
-          modules={[Autoplay, Pagination, EffectFade]}
-          effect="fade"
-          autoplay={{ delay: 5000, disableOnInteraction: false }}
-          pagination={{ clickable: true }}
-          loop
-        >
-          {heroSlides.map((slide, i) => (
-            <SwiperSlide key={i}>
-              <HeroSlide>
-                <Image
-                  src={slide.image}
-                  alt={slide.title}
-                  fill
-                  sizes="100vw"
-                  style={{ objectFit: 'cover' }}
-                  priority={i === 0}
-                  fetchPriority={i === 0 ? 'high' : 'auto'}
-                />
-                <HeroOverlay />
-                <HeroContent
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.8, delay: 0.2 }}
+        <HeroSpotlightGlow aria-hidden="true" />
+        <Container style={{ width: '100%' }}>
+          <HeroGrid>
+            <HeroCopy
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <EyebrowMeta>LATENG · BANYUWANGI · BUKA 08.00 - 21.00 WIB</EyebrowMeta>
+              <HeroTitle>Frozen Food Rumahan, Hangat di Setiap Sajian.</HeroTitle>
+              <HeroSubtitle>
+                Almers Food menghadirkan Roti Maryam, Pastel, Kroket, Samosa, Brota, dan Lumpur
+                Kenari olahan tangan dari Banyuwangi. Higienis, halal, dan siap dimasak kapan saja.
+              </HeroSubtitle>
+              <HeroActions>
+                <PrimaryCTA
+                  href="https://wa.me/6287806554701"
+                  target="_blank"
+                  rel="noopener noreferrer"
                 >
-                  <HeroTitle>{slide.title}</HeroTitle>
-                  <HeroSubtitle>{slide.subtitle}</HeroSubtitle>
-                  <HeroCTAs>
-                    <PrimaryButton
-                      href="https://wa.me/6287806554701"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      whileHover={{ scale: 1.03 }}
-                      whileTap={{ scale: 0.97 }}
-                    >
-                      <FaWhatsapp size={20} />
-                      Order via WhatsApp
-                    </PrimaryButton>
-                    <SecondaryButton
-                      href="/katalog"
-                      whileHover={{ scale: 1.03 }}
-                      whileTap={{ scale: 0.97 }}
-                    >
-                      <ShoppingBag size={18} />
-                      Lihat Katalog
-                    </SecondaryButton>
-                  </HeroCTAs>
-                </HeroContent>
-              </HeroSlide>
-            </SwiperSlide>
-          ))}
-        </Swiper>
+                  <FaWhatsapp size={19} aria-hidden="true" />
+                  Pesan via WhatsApp
+                </PrimaryCTA>
+                <SecondaryCTA href="/katalog">
+                  <ShoppingBag size={18} aria-hidden="true" />
+                  Jelajahi Katalog Menu
+                </SecondaryCTA>
+              </HeroActions>
+
+              <HeroFactsStrip>
+                <HeroFact>
+                  <span className="label">Menu Tersedia</span>
+                  <span className="value">{products.length} Varian Beku</span>
+                </HeroFact>
+                <HeroFact>
+                  <span className="label">Banyuwangi Kota</span>
+                  <span className="value">Gratis Ongkir / COD</span>
+                </HeroFact>
+                <HeroFact>
+                  <span className="label">Luar Kota</span>
+                  <span className="value">Styrofoam + Ice Gel</span>
+                </HeroFact>
+              </HeroFactsStrip>
+            </HeroCopy>
+
+            <StageCard aria-roledescription="carousel" aria-label="Galeri produk unggulan">
+              <StageImageBox>
+                <Image
+                  key={currentSlide.image}
+                  src={currentSlide.image}
+                  alt={currentSlide.alt}
+                  width={1200}
+                  height={900}
+                  sizes="(max-width: 960px) 100vw, 48vw"
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                    display: 'block',
+                  }}
+                  priority
+                  loading="eager"
+                  fetchPriority="high"
+                />
+                <StageVignette aria-hidden="true" />
+              </StageImageBox>
+              <StageBar>
+                <StageCaption>
+                  <p className="title">{currentSlide.title}</p>
+                  <p className="desc">{currentSlide.desc}</p>
+                </StageCaption>
+                <StageControls>
+                  <SlideIndex aria-live="polite">
+                    0{slideIndex + 1} / 0{heroSlides.length}
+                  </SlideIndex>
+                  <StageIconButton
+                    type="button"
+                    onClick={handlePrevSlide}
+                    aria-label="Slide sebelumnya"
+                  >
+                    <ChevronLeft size={18} aria-hidden="true" />
+                  </StageIconButton>
+                  <StageIconButton
+                    type="button"
+                    onClick={() => setIsPlaying((prev) => !prev)}
+                    aria-label={isPlaying ? 'Jeda pergantian slide' : 'Putar pergantian slide'}
+                  >
+                    {isPlaying ? (
+                      <Pause size={16} aria-hidden="true" />
+                    ) : (
+                      <Play size={16} aria-hidden="true" />
+                    )}
+                  </StageIconButton>
+                  <StageIconButton
+                    type="button"
+                    onClick={handleNextSlide}
+                    aria-label="Slide berikutnya"
+                  >
+                    <ChevronRight size={18} aria-hidden="true" />
+                  </StageIconButton>
+                </StageControls>
+              </StageBar>
+            </StageCard>
+          </HeroGrid>
+        </Container>
       </HeroSection>
 
-      {/* FEATURES */}
-      <Section>
-        <AnimatedSection>
-          <SectionTitle>Kenapa Pilih Almers Food Banyuwangi?</SectionTitle>
-          <SectionSubtitle>
-            Frozen food rumahan yang dibuat sepenuh hati di Banyuwangi — dengan standar kebersihan, kehalalan, dan rasa yang konsisten.
-          </SectionSubtitle>
-        </AnimatedSection>
-        <FeaturesGrid>
-          {features.map((f, i) => (
-            <AnimatedSection key={i} delay={i * 0.1}>
-              <FeatureCard whileHover={{ y: -4 }}>
-                <FeatureIcon>
-                  <f.icon size={26} />
-                </FeatureIcon>
-                <FeatureTitle>{f.title}</FeatureTitle>
-                <FeatureDesc>{f.desc}</FeatureDesc>
-              </FeatureCard>
-            </AnimatedSection>
-          ))}
-        </FeaturesGrid>
-      </Section>
-
-      {/* FEATURED PRODUCTS */}
-      <Section>
-        <AnimatedSection>
-          <SectionTitle>Produk Makanan Unggulan Almers Food Banyuwangi</SectionTitle>
-          <SectionSubtitle>
-            Pilihan terbaik dari toko frozen, Almers Food Banyuwangi yang paling disukai pelanggan kami — siap masak, siap dinikmati.
-          </SectionSubtitle>
-        </AnimatedSection>
-        <ProductsGrid>
-          {featuredProducts.map((product, i) => (
-            <AnimatedSection key={product.id} delay={i * 0.08}>
-              <ProductCard whileHover={{ y: -6 }}>
-                <ProductImageWrapper>
-                  <Image
-                    src={product.image}
-                    alt={product.name}
-                    fill
-                    sizes="(max-width: 500px) 100vw, (max-width: 900px) 50vw, 33vw"
-                    style={{ objectFit: 'cover' }}
-                  />
-                </ProductImageWrapper>
-                <ProductInfo>
-                  <ProductName>{product.name}</ProductName>
-                  <ProductContents>{product.contents}</ProductContents>
-                  <ProductPrice>{formatRupiah(product.price)}</ProductPrice>
-                  <OrderButton
-                    onClick={() => setOrderProduct(product)}
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                  >
-                    <ShoppingBag size={16} />
-                    Pesan
-                  </OrderButton>
-                </ProductInfo>
-              </ProductCard>
-            </AnimatedSection>
-          ))}
-        </ProductsGrid>
-        <AnimatedSection delay={0.3}>
-          <ViewAllWrapper>
-            <ViewAllButton
-              href="/katalog"
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
-            >
-              <ShoppingBag size={17} />
-              Lihat Semua Produk di Katalog
-            </ViewAllButton>
-          </ViewAllWrapper>
-        </AnimatedSection>
-      </Section>
-
-      {/* WHY ALMERS */}
-      <WhySection>
-        <WhyContent>
+      {/* 2. ZIG-ZAG KITCHEN HIGHLIGHTS */}
+      <SectionBlock>
+        <Container>
           <AnimatedSection>
-            <SectionTitle>Toko Frozen Food Banyuwangi Terpercaya</SectionTitle>
-            <WhyText>
-              <strong>Almers Food</strong> adalah toko frozen food di <strong>Banyuwangi</strong> yang hadir untuk kamu yang ingin makan enak tanpa ribet.
-              Semua produk kami dibuat secara homemade — mulai dari Roti Maryam, Pastel, Kroket, hingga Samosa — dengan bahan segar pilihan,
-              standar kebersihan tinggi, dan cita rasa yang konsisten di setiap batch.
-              Cocok untuk anak kos, ibu rumah tangga, bekal kerja, hingga stok camilan keluarga.
-              Kami juga melayani pengiriman frozen food ke luar kota Banyuwangi ke seluruh Indonesia dengan packaging khusus agar produk tetap aman dan segar saat tiba.
-            </WhyText>
+            <EyebrowMeta>KEUNGGULAN DAPUR ALMERS</EyebrowMeta>
+            <SectionHeading>Dikerjakan Tangan, Terjaga Hingga Meja Makan</SectionHeading>
+            <SectionLead>
+              Setiap kemasan melewati proses pengolahan rumahan yang rapi agar Anda bisa menyajikan
+              camilan hangat tanpa repot menyiapkan adonan dari awal.
+            </SectionLead>
           </AnimatedSection>
-        </WhyContent>
-      </WhySection>
 
-      {/* TESTIMONIALS */}
-      <TestimonialsSection>
-        <AnimatedSection>
-          <SectionTitle>Apa Kata Mereka?</SectionTitle>
-          <SectionSubtitle>
-            Cerita jujur dari pelanggan yang sudah merasakan kelezatan Almers Food.
-          </SectionSubtitle>
-        </AnimatedSection>
-        <AnimatedSection delay={0.2}>
-          <Swiper
-            modules={[Autoplay]}
-            autoplay={{ delay: 4000, disableOnInteraction: false }}
-            spaceBetween={20}
-            slidesPerView={1}
-            breakpoints={{
-              640: { slidesPerView: 2 },
-              1024: { slidesPerView: 3 },
-            }}
-            loop
-          >
-            {testimonials.map((t, i) => (
-              <SwiperSlide key={i}>
-                <TestimonialCard>
-                  <QuoteIcon><FaQuoteLeft size={20} /></QuoteIcon>
-                  <Stars>
-                    {[...Array(5)].map((_, s) => (
-                      <FaStar key={s} size={14} />
-                    ))}
-                  </Stars>
-                  <TestimonialText>&ldquo;{t.text}&rdquo;</TestimonialText>
-                  <TestimonialAuthor>
-                    <TestiAvatar>{t.initial}</TestiAvatar>
-                    <TestiName>{t.name}</TestiName>
-                  </TestimonialAuthor>
-                </TestimonialCard>
-              </SwiperSlide>
+          <ZigZagList>
+            {kitchenHighlights.map((item, idx) => (
+              <AnimatedSection key={item.num} delay={idx * 0.08}>
+                <ZigZagRow>
+                  <ZigZagMedia $reverse={idx % 2 === 1}>
+                    <Image
+                      src={item.image}
+                      alt={item.alt}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 48vw"
+                      style={{ objectFit: 'cover' }}
+                    />
+                    <StageVignette aria-hidden="true" />
+                  </ZigZagMedia>
+                  <ZigZagBody $reverse={idx % 2 === 1}>
+                    <RowNumber>{item.num}</RowNumber>
+                    <RowTitle>{item.title}</RowTitle>
+                    <RowDesc>{item.desc}</RowDesc>
+                  </ZigZagBody>
+                </ZigZagRow>
+              </AnimatedSection>
             ))}
-          </Swiper>
-        </AnimatedSection>
-      </TestimonialsSection>
+          </ZigZagList>
+        </Container>
+      </SectionBlock>
 
-      {/* SEO INFO SECTION */}
-      <SeoSection>
-        <AnimatedSection>
-          <SectionTitle>Almers Food Banyuwangi — Informasi Lengkap</SectionTitle>
-          <SectionSubtitle>
-            Toko frozen food terlengkap di Banyuwangi. Pesan sekarang via WhatsApp, kirim ke seluruh Indonesia.
-          </SectionSubtitle>
-        </AnimatedSection>
-        <SeoGrid>
-          <AnimatedSection delay={0.1}>
-            <SeoBlock>
-              <SeoBlockTitle>Tentang Almers Food</SeoBlockTitle>
-              <SeoBlockText>
-                Almers Food adalah produsen dan toko frozen food rumahan yang berlokasi di
-                <strong> Banyuwangi, Jawa Timur</strong>. Kami menyediakan berbagai produk makanan beku berkualitas
-                dengan harga terjangkau — dari Roti Maryam, Pastel, Kroket, Samosa, Brota, hingga Lumpur Kenari.
-                Semua produk dibuat secara homemade, higienis, dan halal.
-              </SeoBlockText>
-              <SeoBlockText>
-                Butuh <strong>frozen food di Banyuwangi</strong>? Almers Food siap melayani pembelian langsung
-                maupun pengiriman ke seluruh Indonesia dengan packaging khusus yang aman.
-              </SeoBlockText>
-            </SeoBlock>
+      {/* 3. ASYMMETRIC FEATURED MENU SHOWCASE */}
+      <SectionBlock style={{ paddingTop: '1rem' }}>
+        <Container>
+          <AnimatedSection>
+            <ShowcaseHeader>
+              <div>
+                <EyebrowMeta>SOROTAN MENU FAVORIT</EyebrowMeta>
+                <SectionHeading style={{ marginBottom: 8 }}>
+                  Pilihan Utama dari Katalog Kami
+                </SectionHeading>
+                <SectionLead>
+                  Tiga menu yang paling sering dipesan untuk stok kulkas dan acara keluarga.
+                </SectionLead>
+              </div>
+              <SecondaryCTA href="/katalog">
+                <ShoppingBag size={17} aria-hidden="true" />
+                Lihat Semua {products.length} Menu
+              </SecondaryCTA>
+            </ShowcaseHeader>
           </AnimatedSection>
-          <AnimatedSection delay={0.2}>
-            <SeoBlock>
-              <SeoBlockTitle>Temukan Kami di Google Maps</SeoBlockTitle>
-              <SeoBlockText>
-                Kunjungi langsung toko kami di <strong>Jl. Belitung No.65, Lateng, Banyuwangi</strong>. Buka setiap hari 08.00–21.00 WIB.
-              </SeoBlockText>
-              <MapWrapper>
+
+          <AsymmetricMenuGrid>
+            {primaryFeatured && (
+              <AnimatedSection>
+                <HeroProductCard>
+                  <HeroProductMedia>
+                    <Image
+                      src={primaryFeatured.image}
+                      alt={primaryFeatured.name}
+                      fill
+                      sizes="(max-width: 900px) 100vw, 52vw"
+                      style={{ objectFit: 'cover' }}
+                    />
+                    <StageVignette aria-hidden="true" />
+                  </HeroProductMedia>
+                  <HeroProductBody>
+                    <ProductMeta>
+                      {primaryFeatured.category.toUpperCase()} · {primaryFeatured.contents}
+                    </ProductMeta>
+                    <ProductTitle style={{ fontSize: '1.9rem' }}>
+                      {primaryFeatured.name}
+                    </ProductTitle>
+                    <ProductDesc>{primaryFeatured.description}</ProductDesc>
+                    <ProductFooter>
+                      <PriceTag>{formatRupiah(primaryFeatured.price)}</PriceTag>
+                      <OrderBtn type="button" onClick={() => setOrderProduct(primaryFeatured)}>
+                        <ShoppingBag size={16} aria-hidden="true" />
+                        Pesan Produk Ini
+                      </OrderBtn>
+                    </ProductFooter>
+                  </HeroProductBody>
+                </HeroProductCard>
+              </AnimatedSection>
+            )}
+
+            <StackedCardsColumn>
+              {secondaryFeatured.map((product, idx) => (
+                <AnimatedSection key={product.id} delay={(idx + 1) * 0.1} style={{ flex: 1, display: 'flex' }}>
+                  <CompactProductCard>
+                    <CompactMedia>
+                      <Image
+                        src={product.image}
+                        alt={product.name}
+                        fill
+                        sizes="(max-width: 560px) 100vw, 180px"
+                        style={{ objectFit: 'cover' }}
+                      />
+                    </CompactMedia>
+                    <CompactBody>
+                      <div>
+                        <ProductMeta>
+                          {product.category.toUpperCase()} · {product.contents}
+                        </ProductMeta>
+                        <ProductTitle>{product.name}</ProductTitle>
+                        <ProductDesc style={{ marginBottom: 0 }}>{product.description}</ProductDesc>
+                      </div>
+                      <ProductFooter>
+                        <PriceTag>{formatRupiah(product.price)}</PriceTag>
+                        <OrderBtn type="button" onClick={() => setOrderProduct(product)}>
+                          <ShoppingBag size={16} aria-hidden="true" />
+                          Pesan Produk
+                        </OrderBtn>
+                      </ProductFooter>
+                    </CompactBody>
+                  </CompactProductCard>
+                </AnimatedSection>
+              ))}
+            </StackedCardsColumn>
+          </AsymmetricMenuGrid>
+        </Container>
+      </SectionBlock>
+
+      {/* 4. CONTRAST BAND: KITCHEN IDENTITY & VALUES */}
+      <ContrastBand>
+        <Container>
+          <CommitmentGrid>
+            <AnimatedSection>
+              <EyebrowMeta>DAPUR LATENG · BANYUWANGI</EyebrowMeta>
+              <SectionHeading>Komitmen Kualitas di Setiap Batch Produksi</SectionHeading>
+              <SectionLead>
+                Berawal dari dapur rumahan di Banyuwangi, Almers Food berkomitmen menyajikan
+                makanan beku halal dengan rasa konsisten, kemasan rapi, dan proses pemesanan yang
+                jujur.
+              </SectionLead>
+              <BandLinks>
+                <SecondaryCTA href="/tentang">Kenali Dapur Kami</SecondaryCTA>
+                <SecondaryCTA href="/review">Ulasan Pelanggan</SecondaryCTA>
+              </BandLinks>
+            </AnimatedSection>
+
+            <AnimatedSection delay={0.1}>
+              <CommitmentList>
+                {commitments.map((item) => (
+                  <CommitmentRow key={item.num}>
+                    <CommitmentNum>{item.num}</CommitmentNum>
+                    <CommitmentText>
+                      <h3>{item.title}</h3>
+                      <p>{item.desc}</p>
+                    </CommitmentText>
+                  </CommitmentRow>
+                ))}
+              </CommitmentList>
+            </AnimatedSection>
+          </CommitmentGrid>
+        </Container>
+      </ContrastBand>
+
+      {/* 5. STOREFRONT LOCATION & DIRECT WHATSAPP ORDER */}
+      <SectionBlock>
+        <Container>
+          <AnimatedSection>
+            <EyebrowMeta>KUNJUNGI TOKO ATAU PESAN ONLINE</EyebrowMeta>
+            <SectionHeading style={{ marginBottom: 32 }}>
+              Lokasi Toko Almers Food Banyuwangi
+            </SectionHeading>
+          </AnimatedSection>
+
+          <LocationGrid>
+            <AnimatedSection>
+              <MapFrameBox>
                 <iframe
                   src="https://maps.google.com/maps?q=-8.201557,114.378705&hl=id&z=17&output=embed"
                   width="100%"
@@ -872,33 +1090,72 @@ export default function HomePage() {
                   referrerPolicy="no-referrer-when-downgrade"
                   title="Lokasi Almers Food Banyuwangi di Google Maps"
                 />
-              </MapWrapper>
-            </SeoBlock>
-          </AnimatedSection>
-        </SeoGrid>
-      </SeoSection>
+              </MapFrameBox>
+            </AnimatedSection>
 
-      {/* CONTACT CTA */}
-      <ContactCTA>
-        <AnimatedSection>
-          <SectionTitle>Pesan Frozen Food Banyuwangi Sekarang!</SectionTitle>
-          <SectionSubtitle>
-            Chat langsung via WhatsApp untuk order atau tanya-tanya produk Almers Food Banyuwangi.
-          </SectionSubtitle>
-          <CTAButton
-            href="https://wa.me/6287806554701"
-            target="_blank"
-            rel="noopener noreferrer"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-          >
-            <FaWhatsapp size={20} />
-            Order via WhatsApp
-          </CTAButton>
-        </AnimatedSection>
-      </ContactCTA>
+            <AnimatedSection delay={0.1}>
+              <VisitCard>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+                  <h3
+                    style={{
+                      fontFamily: "var(--font-cormorant), 'Cormorant', Georgia, serif",
+                      fontSize: '1.75rem',
+                      fontWeight: 700,
+                      color: '#FFF8E7',
+                      lineHeight: 1.15,
+                    }}
+                  >
+                    Ambil di Tempat atau Antar ke Rumah Anda
+                  </h3>
 
-      {/* ORDER MODAL */}
+                  <InfoItem>
+                    <MapPin size={18} aria-hidden="true" />
+                    <span>
+                      <strong>Alamat:</strong> Jl. Belitung No.65, Lateng, Kec. Banyuwangi,
+                      Kabupaten Banyuwangi, Jawa Timur 68413
+                    </span>
+                  </InfoItem>
+
+                  <InfoItem>
+                    <Clock size={18} aria-hidden="true" />
+                    <span>
+                      <strong>Jam Layanan:</strong> Setiap hari pukul 08.00 - 21.00 WIB
+                    </span>
+                  </InfoItem>
+
+                  <InfoItem>
+                    <ShoppingBag size={18} aria-hidden="true" />
+                    <span>
+                      <strong>Pengiriman:</strong> Gratis ongkir area Banyuwangi Kota. Pengiriman
+                      luar kota memakai styrofoam, ice gel, dan kardus tebal.
+                    </span>
+                  </InfoItem>
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <PrimaryCTA
+                    href="https://wa.me/6287806554701"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <FaWhatsapp size={19} aria-hidden="true" />
+                    Chat WhatsApp Sekarang
+                  </PrimaryCTA>
+                  <SecondaryExternalCTA
+                    href="https://maps.app.goo.gl/Xu2qW1YonqnERZnVA"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <ExternalLink size={16} aria-hidden="true" />
+                    Buka di Google Maps
+                  </SecondaryExternalCTA>
+                </div>
+              </VisitCard>
+            </AnimatedSection>
+          </LocationGrid>
+        </Container>
+      </SectionBlock>
+
       {orderProduct && (
         <OrderModal product={orderProduct} onClose={() => setOrderProduct(null)} />
       )}

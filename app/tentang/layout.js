@@ -1,7 +1,7 @@
 export const metadata = {
-  title: 'Tentang Kami - Produsen Frozen Food Higienis',
+  title: 'Tentang Kami | Dapur Frozen Food Homemade Banyuwangi',
   description:
-    'Kenali Almers Food Banyuwangi. Keunggulan Kami: Dibuat Secara Homemade dengan Cinta, Standar Higienis, Bersertifikat Halal, Rasa Premium, dan Pengiriman Aman.',
+    'Kenali dapur Almers Food di Lateng, Banyuwangi. Proses pembuatan homemade, standar higienis dan halal, serta pengemasan aman untuk pengiriman antarkota.',
   keywords: [
     'tentang almers food',
     'almers food banyuwangi',
@@ -14,9 +14,9 @@ export const metadata = {
     canonical: 'https://almersfood.web.id/tentang',
   },
   openGraph: {
-    title: 'Tentang Kami - Almers Food Banyuwangi',
+    title: 'Tentang Kami | Almers Food Banyuwangi',
     description:
-      'Kenali Almers Food Banyuwangi. Keunggulan Kami: Dibuat Secara Homemade dengan Cinta, Standar Higienis, Bersertifikat Halal, Rasa Premium, dan Pengiriman Aman.',
+      'Kenali dapur Almers Food di Lateng, Banyuwangi. Proses pembuatan homemade, standar higienis dan halal, serta pengemasan antarkota.',
     url: 'https://almersfood.web.id/tentang',
     siteName: 'Almers Food Banyuwangi',
     locale: 'id_ID',
@@ -40,9 +40,9 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Tentang Kami - Almers Food Banyuwangi',
+    title: 'Tentang Kami | Almers Food Banyuwangi',
     description:
-      'Kenali Almers Food Banyuwangi. Keunggulan Kami: Dibuat Secara Homemade dengan Cinta, Standar Higienis, Bersertifikat Halal, dan Rasa Premium.',
+      'Kenali dapur Almers Food di Lateng, Banyuwangi. Homemade, higienis, halal, dan siap kirim ke luar kota.',
     images: ['https://almersfood.web.id/foto/og-image.jpg'],
   },
 };

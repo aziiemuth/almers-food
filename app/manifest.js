@@ -3,11 +3,11 @@ export default function manifest() {
     name: 'Almers Food Banyuwangi',
     short_name: 'Almers Food',
     description:
-      'Toko frozen food di Banyuwangi. Roti Maryam, Pastel, Kroket, Samosa — homemade, higienis, halal.',
+      'Toko frozen food rumahan di Banyuwangi. Roti Maryam, Pastel, Kroket, Samosa, Brota, dan Lumpur Kenari yang higienis dan halal.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#ffffff',
-    theme_color: '#C8882F',
+    background_color: '#050505',
+    theme_color: '#050505',
     lang: 'id',
     orientation: 'portrait',
     icons: [

@@ -8,16 +8,28 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
+  background-color: #050505;
+  color: #FFF8E7;
+  color-scheme: dark;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
 body {
-  font-family: var(--font-poppins), "Poppins", sans-serif;
+  font-family: var(--font-poppins), 'Poppins', sans-serif;
+  font-size: 1rem;
   line-height: 1.6;
-  overflow-x: hidden;
-  background: #fff8f2;
+  overflow-x: clip;
+  background-color: #050505;
+  color: #FFF8E7;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-cormorant), 'Cormorant', Georgia, serif;
 }
 
 a {
@@ -30,8 +42,11 @@ img {
   height: auto;
 }
 
-button {
-  font-family: var(--font-poppins), "Poppins", sans-serif;
+button,
+input,
+textarea,
+select {
+  font-family: var(--font-poppins), 'Poppins', sans-serif;
 }
 
 button,
@@ -42,18 +57,54 @@ select {
   -webkit-tap-highlight-color: transparent;
 }
 
-button:focus-visible,
-a:focus-visible,
-input:focus-visible,
-textarea:focus-visible,
-select:focus-visible {
-  outline: 3px solid rgba(243, 179, 61, 0.55);
-  outline-offset: 3px;
+/* R-39: Pointer and disabled cursor semantics defined once in base CSS */
+a[href],
+button:not(:disabled),
+summary,
+select:not(:disabled),
+label[for],
+input[type='checkbox']:not(:disabled),
+input[type='radio']:not(:disabled),
+[role='button']:not([aria-disabled='true']),
+[role='tab']:not([aria-disabled='true']),
+[role='switch']:not([aria-disabled='true']) {
+  cursor: pointer;
+}
+
+button:disabled,
+select:disabled,
+input:disabled,
+textarea:disabled,
+[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+/* R-32: Accessible high-contrast focus indicator */
+*:focus-visible {
+  outline: 2px solid #F5D5A0;
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 12px;
+  z-index: 600;
+  background: #F5D5A0;
+  color: #050505;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.skip-link:focus {
+  left: 16px;
 }
 
 ::selection {
-  background: rgba(243, 179, 61, 0.35);
-  color: #211817;
+  background: rgba(245, 213, 160, 0.28);
+  color: #FFF8E7;
 }
 
 ::-webkit-scrollbar {
@@ -61,14 +112,42 @@ select:focus-visible {
 }
 
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: #050505;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #d7a69a;
+  background: #4A4A3A;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #8f2432;
+  background: #B8860B;
+}
+
+@keyframes tenebrismShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #120F0C 25%, #241D15 50%, #120F0C 75%);
+  background-size: 200% 100%;
+  animation: tenebrismShimmer 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

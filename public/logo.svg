@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="100%" height="100%">
+  <defs>
+    <!-- Background Soft Warm Gradient -->
+    <radialGradient id="bgGrad" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#FFFDF9" />
+      <stop offset="100%" stop-color="#FFF1E4" />
+    </radialGradient>
+    
+    <!-- Maroon Brand Gradient -->
+    <linearGradient id="maroonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8F2432" />
+      <stop offset="100%" stop-color="#B33445" />
+    </linearGradient>
+
+    <!-- Warm Pastry Gold Gradient -->
+    <linearGradient id="goldGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#D98200" />
+      <stop offset="50%" stop-color="#F3B33D" />
+      <stop offset="100%" stop-color="#FFD175" />
+    </linearGradient>
+
+    <!-- Shadow filter for depth -->
+    <filter id="subtleShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#8F2432" flood-opacity="0.15" />
+    </filter>
+  </defs>
+
+  <!-- Outer Border Ring (Deep Maroon) -->
+  <circle cx="60" cy="60" r="56" fill="url(#bgGrad)" stroke="url(#maroonGrad)" stroke-width="4.5" filter="url(#subtleShadow)" />
+
+  <!-- Inner Delicate Accent Ring (Pastry Gold) -->
+  <circle cx="60" cy="60" r="50" fill="none" stroke="url(#goldGrad)" stroke-width="1.8" stroke-dasharray="3 1.5" opacity="0.85" />
+
+  <!-- Central Culinary Artisan Icon Motif -->
+  <!-- Chef Toque Top Silhouette -->
+  <path d="M48 40 C44 32, 54 26, 60 29 C66 26, 76 32, 72 40 Z" fill="url(#maroonGrad)" opacity="0.95" />
+  
+  <!-- Roti Maryam / Pastry Swirl Layers (Gold Gradient) -->
+  <!-- Outer Swirl Petal -->
+  <path d="M60 44 C42 44, 33 58, 38 73 C42 85, 58 92, 73 87 C86 83, 91 69, 87 56 C84 48, 74 44, 60 44 Z" 
+        fill="none" stroke="url(#goldGrad)" stroke-width="4" stroke-linecap="round" />
+
+  <!-- Middle Swirl Layer -->
+  <path d="M53 54 C46 62, 48 74, 57 79 C66 84, 78 79, 80 69 C82 60, 75 53, 65 52 C58 51, 52 57, 52 64 C52 70, 58 74, 64 73 C68 72, 70 68, 68 64" 
+        fill="none" stroke="url(#maroonGrad)" stroke-width="3" stroke-linecap="round" />
+
+  <!-- Inner Core Swirl -->
+  <path d="M58 64 C58 61, 62 59, 64 61 C66 63, 65 67, 62 67 C60 67, 59 65, 60 63" 
+        fill="url(#goldGrad)" />
+
+  <!-- Wheat / Rice Sheaf Accent (Artisanal Homemade Quality) -->
+  <g stroke="url(#goldGrad)" stroke-width="1.8" fill="url(#goldGrad)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Stem -->
+    <path d="M78 48 Q85 58, 86 76" fill="none" stroke-width="1.5" />
+    <!-- Wheat Grains -->
+    <ellipse cx="80" cy="50" rx="3.5" ry="1.8" transform="rotate(-35 80 50)" />
+    <ellipse cx="85" cy="54" rx="3.5" ry="1.8" transform="rotate(-15 85 54)" />
+    <ellipse cx="83" cy="61" rx="3.5" ry="1.8" transform="rotate(-30 83 61)" />
+    <ellipse cx="88" cy="66" rx="3.5" ry="1.8" transform="rotate(-10 88 66)" />
+    <ellipse cx="85" cy="73" rx="3.5" ry="1.8" transform="rotate(-25 85 73)" />
+  </g>
+
+  <!-- Bottom Mini Star / Quality Accent -->
+  <circle cx="60" cy="98" r="2.2" fill="url(#goldGrad)" />
+</svg>

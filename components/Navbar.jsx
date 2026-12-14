@@ -1,39 +1,37 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import styled from 'styled-components';
-import { motion } from 'framer-motion';
-import { Sun, Moon } from 'lucide-react';
-import useThemeStore from '@/store/themeStore';
+import { ShoppingBag } from 'lucide-react';
+import useCartStore from '@/store/cartStore';
 
-const Nav = styled(motion.nav)`
+const HeaderBar = styled.header`
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 1000;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  background: ${({ theme, $scrolled }) =>
-    $scrolled ? theme.colors.navBgSolid : theme.colors.navBg};
-  border-bottom: 1px solid ${({ theme, $scrolled }) =>
-    $scrolled ? theme.colors.border : 'transparent'};
-  transition: all 0.35s ease;
-  box-shadow: ${({ theme, $scrolled }) =>
-    $scrolled ? `0 2px 20px ${theme.colors.shadow}` : 'none'};
+  z-index: ${({ theme }) => theme.zIndex.stickyNav};
+  background: ${({ theme, $scrolled }) => ($scrolled ? theme.colors.navBgSolid : theme.colors.navBg)};
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid
+    ${({ theme, $scrolled }) => ($scrolled ? theme.colors.border : theme.colors.borderLight)};
+  transition: background 0.25s ease, border-color 0.25s ease;
 `;
 
-const NavContainer = styled.div`
-  max-width: 1200px;
+const NavInner = styled.nav`
+  max-width: 1280px;
   margin: 0 auto;
   padding: 0 24px;
+  height: ${({ $scrolled }) => ($scrolled ? '64px' : '72px')};
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: ${({ $scrolled }) => ($scrolled ? '64px' : '76px')};
-  transition: height 0.35s ease;
+  gap: 16px;
+  transition: height 0.25s ease;
 
   @media (max-width: 768px) {
     padding: 0 16px;
@@ -41,24 +39,46 @@ const NavContainer = styled.div`
   }
 `;
 
-const Brand = styled(Link)`
-  font-family: 'Playfair Display', serif;
+const BrandLink = styled(Link)`
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  flex-shrink: 0;
+`;
+
+const LogoFrame = styled.div`
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1.5px solid ${({ theme }) => theme.colors.primary};
+  background: ${({ theme }) => theme.colors.surface};
+  flex-shrink: 0;
+`;
+
+const BrandTitle = styled.span`
+  font-family: ${({ theme }) => theme.fonts.display};
   font-size: 1.45rem;
   font-weight: 700;
-  color: ${({ theme }) => theme.colors.primary};
-  text-decoration: none;
-  letter-spacing: 0;
-  transition: color 0.3s ease;
+  letter-spacing: -0.01em;
+  color: ${({ theme }) => theme.colors.text};
+  line-height: 1;
 
   span {
-    color: ${({ theme }) => theme.colors.secondary};
+    color: ${({ theme }) => theme.colors.primary};
+  }
+
+  @media (max-width: 480px) {
+    font-size: 1.25rem;
   }
 `;
 
-const NavLinks = styled.div`
+const DesktopLinks = styled.div`
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 
   @media (max-width: 768px) {
     display: none;
@@ -67,110 +87,159 @@ const NavLinks = styled.div`
 
 const NavLink = styled(Link)`
   position: relative;
-  padding: 8px 16px;
-  font-family: 'Poppins', sans-serif;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
   font-size: 0.9rem;
-  font-weight: 500;
-  color: ${({ theme, $active }) => ($active ? theme.colors.primary : theme.colors.text)};
-  text-decoration: none;
-  border-radius: 8px;
-  transition: all 0.3s ease;
+  font-weight: ${({ $active }) => ($active ? 500 : 400)};
+  color: ${({ theme, $active }) => ($active ? theme.colors.primary : theme.colors.textSecondary)};
+  border-radius: ${({ theme }) => theme.radius.md};
+  transition: color 0.2s ease, background-color 0.2s ease;
 
   &::after {
     content: '';
     position: absolute;
-    bottom: 2px;
     left: 16px;
     right: 16px;
+    bottom: 6px;
     height: 2px;
-    background: ${({ theme }) => theme.colors.primary};
-    border-radius: 2px;
+    background: ${({ theme }) => theme.colors.accent};
     transform: scaleX(${({ $active }) => ($active ? 1 : 0)});
-    transition: transform 0.3s ease;
+    transform-origin: left;
+    transition: transform 0.25s ease;
   }
 
   &:hover {
-    color: ${({ theme }) => theme.colors.primary};
+    color: ${({ theme }) => theme.colors.text};
     background: ${({ theme }) => theme.colors.badgeBg};
-
-    &::after {
-      transform: scaleX(1);
-    }
   }
 `;
 
 const NavActions = styled.div`
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 `;
 
-const ThemeToggle = styled(motion.button)`
-  width: 42px;
-  height: 42px;
-  border-radius: 8px;
-  border: 1px solid ${({ theme }) => theme.colors.border};
+const CartLink = styled(Link)`
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: ${({ theme }) => theme.radius.md};
+  border: 1px solid ${({ theme }) => theme.colors.borderStrong};
   background: ${({ theme }) => theme.colors.surface};
   color: ${({ theme }) => theme.colors.text};
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.3s ease;
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 
   &:hover {
-    background: ${({ theme }) => theme.colors.badgeBg};
     border-color: ${({ theme }) => theme.colors.primary};
-    color: ${({ theme }) => theme.colors.primary};
+    background: ${({ theme }) => theme.colors.surfaceHover};
+  }
+`;
+
+const CartCount = styled.span`
+  font-family: ${({ theme }) => theme.fonts.mono};
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: ${({ theme }) => theme.radius.sm};
+  background: ${({ theme, $hasItems }) =>
+    $hasItems ? theme.colors.accent : theme.colors.surfaceElevated};
+  color: ${({ theme, $hasItems }) =>
+    $hasItems ? theme.colors.textOnAccent : theme.colors.textMuted};
+`;
+
+const OrderNowLink = styled(Link)`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: ${({ theme }) => theme.radius.md};
+  background: ${({ theme }) => theme.colors.accent};
+  color: ${({ theme }) => theme.colors.textOnAccent};
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+
+  &:hover {
+    background: ${({ theme }) => theme.colors.accentHover};
+    transform: translateY(-1px);
+  }
+
+  @media (max-width: 768px) {
+    display: none;
   }
 `;
 
 const navItems = [
   { href: '/', label: 'Beranda' },
-  { href: '/tentang', label: 'Tentang' },
-  { href: '/review', label: 'Review' },
   { href: '/katalog', label: 'Katalog' },
+  { href: '/review', label: 'Review' },
+  { href: '/tentang', label: 'Tentang' },
 ];
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
-  const { mode, toggleTheme } = useThemeStore();
+  const items = useCartStore((state) => state.items);
+  const totalCount = items.reduce((sum, item) => sum + item.qty, 0);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
+    const handleScroll = () => setScrolled(window.scrollY > 24);
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   return (
-    <Nav $scrolled={scrolled}>
-      <NavContainer $scrolled={scrolled}>
-        <Brand href="/">
-          Almers<span>Food</span>
-        </Brand>
+    <HeaderBar $scrolled={scrolled}>
+      <NavInner $scrolled={scrolled} aria-label="Navigasi utama">
+        <BrandLink href="/">
+          <LogoFrame>
+            <Image
+              src="/logo.svg"
+              alt="Logo Almers Food"
+              width={38}
+              height={38}
+              style={{ objectFit: 'contain' }}
+              priority
+            />
+          </LogoFrame>
+          <BrandTitle>
+            Almers <span>Food</span>
+          </BrandTitle>
+        </BrandLink>
 
-        <NavLinks>
-          {navItems.map((item) => (
-            <NavLink key={item.href} href={item.href} $active={pathname === item.href}>
-              {item.label}
-            </NavLink>
-          ))}
-        </NavLinks>
+        <DesktopLinks>
+          {navItems.map((item) => {
+            const active = pathname === item.href;
+            return (
+              <NavLink
+                key={item.href}
+                href={item.href}
+                $active={active}
+                aria-current={active ? 'page' : undefined}
+              >
+                {item.label}
+              </NavLink>
+            );
+          })}
+        </DesktopLinks>
 
         <NavActions>
-          <ThemeToggle
-            onClick={toggleTheme}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            aria-label="Toggle theme"
-          >
-            {mode === 'light' ? <Moon size={18} /> : <Sun size={18} />}
-          </ThemeToggle>
+          <CartLink href="/katalog" aria-label={`Keranjang belanja, ${totalCount} item`}>
+            <ShoppingBag size={17} aria-hidden="true" />
+            <span>Keranjang</span>
+            <CartCount $hasItems={totalCount > 0}>{totalCount}</CartCount>
+          </CartLink>
+          <OrderNowLink href="/katalog">Pilih Menu</OrderNowLink>
         </NavActions>
-      </NavContainer>
-    </Nav>
+      </NavInner>
+    </HeaderBar>
   );
 }

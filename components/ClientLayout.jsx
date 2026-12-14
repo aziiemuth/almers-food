@@ -2,6 +2,7 @@
 
 import React from 'react';
 import styled from 'styled-components';
+import { MotionConfig } from 'framer-motion';
 import { Toaster } from 'sonner';
 import ThemeProviderWrapper from '@/components/ThemeProviderWrapper';
 import Navbar from '@/components/Navbar';
@@ -10,40 +11,52 @@ import Footer from '@/components/Footer';
 import ScrollToTop from '@/components/ScrollToTop';
 
 const PageWrapper = styled.div`
-  min-height: 100vh;
-  background: ${({ theme }) => theme.colors.backgroundGradient};
+  min-height: 100dvh;
+  background: ${({ theme }) => theme.colors.background};
   color: ${({ theme }) => theme.colors.text};
-  transition: background 0.4s ease, color 0.4s ease;
+  display: flex;
+  flex-direction: column;
 `;
 
 const Main = styled.main`
-  padding-top: 64px;
-  min-height: calc(100vh - 64px);
+  padding-top: 72px;
+  flex: 1;
 
   @media (max-width: 768px) {
-    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+    padding-top: 64px;
   }
 `;
 
 export default function ClientLayout({ children }) {
   return (
-    <ThemeProviderWrapper>
-      <PageWrapper>
-        <Navbar />
-        <Main>{children}</Main>
-        <BottomNav />
-        <Footer />
-        <ScrollToTop />
-        <Toaster
-          position="top-center"
-          toastOptions={{
-            style: {
-              fontFamily: "'Poppins', sans-serif",
-              borderRadius: '14px',
-            },
-          }}
-        />
-      </PageWrapper>
-    </ThemeProviderWrapper>
+    <MotionConfig reducedMotion="user">
+      <ThemeProviderWrapper>
+        <PageWrapper>
+          <a href="#main-content" className="skip-link">
+            Lewati ke konten utama
+          </a>
+          <Navbar />
+          <Main id="main-content" tabIndex={-1}>
+            {children}
+          </Main>
+          <Footer />
+          <BottomNav />
+          <ScrollToTop />
+          <Toaster
+            position="top-center"
+            toastOptions={{
+              style: {
+                fontFamily: "var(--font-poppins), 'Poppins', sans-serif",
+                background: '#15110D',
+                color: '#FFF8E7',
+                border: '1px solid #4A4A3A',
+                borderRadius: '8px',
+                zIndex: 500,
+              },
+            }}
+          />
+        </PageWrapper>
+      </ThemeProviderWrapper>
+    </MotionConfig>
   );
 }

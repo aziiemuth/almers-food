@@ -5,34 +5,33 @@ import styled from 'styled-components';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUp } from 'lucide-react';
 
-const Button = styled(motion.button)`
+const TopButton = styled(motion.button)`
   position: fixed;
-  bottom: 30px;
-  right: 30px;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  border: none;
-  background: ${({ theme }) => theme.colors.primary};
-  color: ${({ theme }) => theme.colors.textOnPrimary};
+  bottom: 28px;
+  right: 28px;
+  width: 44px;
+  height: 44px;
+  border-radius: ${({ theme }) => theme.radius.md};
+  border: 1px solid ${({ theme }) => theme.colors.borderStrong};
+  background: ${({ theme }) => theme.colors.surfaceElevated};
+  color: ${({ theme }) => theme.colors.primary};
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
-  z-index: 999;
-  box-shadow: 0 4px 20px ${({ theme }) => theme.colors.shadowMd};
-  transition: background 0.3s ease;
+  z-index: ${({ theme }) => theme.zIndex.stickyNav};
+  box-shadow: ${({ theme }) => theme.colors.shadow};
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
 
   &:hover {
-    background: ${({ theme }) => theme.colors.secondary};
-    transform: scale(1.1);
+    border-color: ${({ theme }) => theme.colors.primary};
+    background: ${({ theme }) => theme.colors.surfaceHover};
+    transform: translateY(-2px);
   }
 
   @media (max-width: 768px) {
-    bottom: 20px;
-    right: 20px;
-    width: 42px;
-    height: 42px;
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    left: 16px;
+    right: auto;
   }
 `;
 
@@ -40,9 +39,7 @@ export default function ScrollToTop() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setVisible(window.scrollY > 300);
-    };
+    const handleScroll = () => setVisible(window.scrollY > 360);
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -54,17 +51,17 @@ export default function ScrollToTop() {
   return (
     <AnimatePresence>
       {visible && (
-        <Button
+        <TopButton
+          type="button"
           onClick={scrollTop}
-          initial={{ opacity: 0, scale: 0.5 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.5 }}
-          whileHover={{ scale: 1.1 }}
-          whileTap={{ scale: 0.9 }}
-          aria-label="Scroll to top"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 12 }}
+          transition={{ duration: 0.22 }}
+          aria-label="Kembali ke atas halaman"
         >
-          <ArrowUp size={22} />
-        </Button>
+          <ArrowUp size={18} aria-hidden="true" />
+        </TopButton>
       )}
     </AnimatePresence>
   );

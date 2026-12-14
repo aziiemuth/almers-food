@@ -8,13 +8,13 @@ export default function JsonLd() {
         name: 'Almers Food Banyuwangi',
         alternateName: 'Almers Food',
         description:
-          'Dapatkan produk Frozen Food Sehat yang diproduksi secara homemade, higienis, dan bersertifikat Halal. Tersedia Roti Maryam, Pastel, Kroket, Samosa, dan aneka snack beku.',
+          'Toko dan produsen frozen food rumahan di Banyuwangi. Tersedia Roti Maryam, Pastel, Kroket, Samosa, Brota, dan Lumpur Kenari yang higienis dan halal.',
         url: 'https://almersfood.web.id',
         telephone: '+6287806554701',
         image: [
           'https://almersfood.web.id/foto/og-image.webp',
           'https://almersfood.web.id/foto/og-image.jpg',
-          'https://almersfood.web.id/foto/Background%20Slider%201.png',
+          'https://almersfood.web.id/foto/Background%20Slider%203.png',
         ],
         logo: {
           '@type': 'ImageObject',
@@ -32,8 +32,8 @@ export default function JsonLd() {
         },
         geo: {
           '@type': 'GeoCoordinates',
-          latitude: -8.2192,
-          longitude: 114.3691,
+          latitude: -8.201557,
+          longitude: 114.378705,
         },
         hasMap: 'https://maps.app.goo.gl/Xu2qW1YonqnERZnVA',
         areaServed: [
@@ -66,13 +66,6 @@ export default function JsonLd() {
         currenciesAccepted: 'IDR',
         paymentAccepted: 'Cash, Transfer Bank, COD',
         servesCuisine: ['Frozen Food', 'Makanan Beku', 'Snack'],
-        aggregateRating: {
-          '@type': 'AggregateRating',
-          ratingValue: '4.9',
-          reviewCount: '50',
-          bestRating: '5',
-          worstRating: '1',
-        },
         sameAs: [
           'https://www.instagram.com/almersfood',
           'https://almersfood.web.id',
@@ -84,7 +77,6 @@ export default function JsonLd() {
           contactType: 'customer service',
           areaServed: 'ID',
           availableLanguage: 'Indonesian',
-          contactOption: 'TollFree',
         },
         keywords:
           'frozen food banyuwangi, toko frozen food banyuwangi, almers food, roti maryam banyuwangi, pastel frozen, kroket frozen, samosa banyuwangi',
@@ -95,7 +87,7 @@ export default function JsonLd() {
         url: 'https://almersfood.web.id',
         name: 'Almers Food Banyuwangi',
         description:
-          'Dapatkan produk Frozen Food Sehat yang diproduksi secara homemade, higienis, dan bersertifikat Halal.',
+          'Frozen food rumahan dari Lateng, Banyuwangi. Higienis, halal, dan aman kirim ke luar kota.',
         publisher: {
           '@id': 'https://almersfood.web.id/#business',
         },
@@ -142,27 +134,30 @@ export default function JsonLd() {
       {
         '@type': 'ItemList',
         '@id': 'https://almersfood.web.id/#sitelinks',
-        name: 'Navigasi Utam Almers Food',
+        name: 'Navigasi Utama Almers Food',
         itemListElement: [
           {
             '@type': 'SiteNavigationElement',
             position: 1,
             name: 'Katalog Produk Frozen Food',
-            description: 'Lihat daftar lengkap produk frozen food homemade Almers Food Banyuwangi, Roti Maryam, Pastel, Kroket, Samosa.',
+            description:
+              'Lihat daftar lengkap produk frozen food homemade Almers Food Banyuwangi: Roti Maryam, Pastel, Kroket, Samosa, Brota, dan Lumpur Kenari.',
             url: 'https://almersfood.web.id/katalog',
           },
           {
             '@type': 'SiteNavigationElement',
             position: 2,
-            name: 'Review & Testimoni Pelanggan',
-            description: 'Baca ulasan jujur dan ulasan kepuasan pelanggan Almers Food Banyuwangi.',
+            name: 'Ulasan & Masukan Pelanggan',
+            description:
+              'Kirim ulasan pembelian dan akses halaman ulasan resmi Google Maps Almers Food Banyuwangi.',
             url: 'https://almersfood.web.id/review',
           },
           {
             '@type': 'SiteNavigationElement',
             position: 3,
             name: 'Tentang Almers Food',
-            description: 'Kenali profil usaha Almers Food Banyuwangi, standar kebersihan higienis, dan sertifikasi Halal.',
+            description:
+              'Kenali profil dapur Almers Food Banyuwangi, standar kebersihan, dan pengemasan antarkota.',
             url: 'https://almersfood.web.id/tentang',
           },
         ],

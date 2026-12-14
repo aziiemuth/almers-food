@@ -5,24 +5,22 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import styled from 'styled-components';
 import { motion } from 'framer-motion';
-import { Home, Info, Star, ShoppingBag } from 'lucide-react';
+import { Home, ShoppingBag, MessageSquare, Info } from 'lucide-react';
+import useCartStore from '@/store/cartStore';
 
-const BottomNavContainer = styled.nav`
+const BottomNavBar = styled.nav`
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
-  z-index: 1000;
+  z-index: ${({ theme }) => theme.zIndex.stickyNav};
   background: ${({ theme }) => theme.colors.surface};
   border-top: 1px solid ${({ theme }) => theme.colors.border};
   display: none;
   justify-content: space-around;
-  align-items: center;
-  padding: 8px 16px;
-  padding-bottom: calc(8px + env(safe-area-inset-bottom));
-  box-shadow: 0 -2px 10px ${({ theme }) => theme.colors.shadow};
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  align-items: stretch;
+  padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.65);
 
   @media (max-width: 768px) {
     display: flex;
@@ -30,81 +28,107 @@ const BottomNavContainer = styled.nav`
 `;
 
 const NavItem = styled(Link)`
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 4px;
-  text-decoration: none;
-  color: ${({ theme, $active }) => ($active ? theme.colors.primary : theme.colors.textSecondary || theme.colors.text)};
-  padding: 8px;
-  border-radius: 12px;
-  transition: all 0.3s ease;
-  min-width: 64px;
-  position: relative;
+  min-width: 68px;
+  min-height: 48px;
+  padding: 6px 10px;
+  border-radius: ${({ theme }) => theme.radius.md};
+  color: ${({ theme, $active }) => ($active ? theme.colors.primary : theme.colors.textMuted)};
+  transition: color 0.2s ease, background-color 0.2s ease;
 
-  span {
-    font-size: 0.7rem;
+  span.label {
+    font-size: 0.72rem;
     font-weight: ${({ $active }) => ($active ? 600 : 400)};
-    font-family: 'Poppins', sans-serif;
+    line-height: 1;
   }
 
   &:active {
-    transform: scale(0.95);
+    background: ${({ theme }) => theme.colors.badgeBg};
   }
 `;
 
-const ActiveIndicator = styled(motion.div)`
+const ActiveLine = styled(motion.span)`
   position: absolute;
   top: 0;
-  width: 32px;
-  height: 3px;
-  background: ${({ theme }) => theme.colors.primary};
-  border-radius: 0 0 4px 4px;
+  width: 28px;
+  height: 2px;
+  border-radius: 2px;
+  background: ${({ theme }) => theme.colors.accent};
 `;
 
-const IconWrapper = styled.div`
+const IconWrap = styled.span`
   position: relative;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 6px;
-  background: ${({ theme, $active }) => ($active ? theme.colors.badgeBg : 'transparent')};
-  border-radius: 12px;
-  transition: background 0.3s ease;
-  margin-bottom: 2px;
 `;
+
+const BadgeCount = styled.span`
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: ${({ theme }) => theme.colors.accent};
+  color: ${({ theme }) => theme.colors.textOnAccent};
+  font-family: ${({ theme }) => theme.fonts.mono};
+  font-size: 0.65rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+`;
+
+const navItems = [
+  { href: '/', label: 'Beranda', icon: Home },
+  { href: '/katalog', label: 'Katalog', icon: ShoppingBag },
+  { href: '/review', label: 'Review', icon: MessageSquare },
+  { href: '/tentang', label: 'Tentang', icon: Info },
+];
 
 export default function BottomNav() {
   const pathname = usePathname();
-
-  const navItems = [
-    { href: '/', label: 'Beranda', icon: Home },
-    { href: '/katalog', label: 'Katalog', icon: ShoppingBag },
-    { href: '/review', label: 'Review', icon: Star },
-    { href: '/tentang', label: 'Tentang', icon: Info },
-  ];
+  const items = useCartStore((state) => state.items);
+  const totalCount = items.reduce((sum, item) => sum + item.qty, 0);
 
   return (
-    <BottomNavContainer>
+    <BottomNavBar aria-label="Navigasi seluler">
       {navItems.map((item) => {
         const Icon = item.icon;
-        const isActive = pathname === item.href;
+        const active = pathname === item.href;
 
         return (
-          <NavItem key={item.href} href={item.href} $active={isActive}>
-            {isActive && (
-              <ActiveIndicator
-                layoutId="bottomNavIndicator"
-                transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+          <NavItem
+            key={item.href}
+            href={item.href}
+            $active={active}
+            aria-current={active ? 'page' : undefined}
+          >
+            {active && (
+              <ActiveLine
+                layoutId="mobileBottomNavBar"
+                transition={{ type: 'spring', stiffness: 120, damping: 20 }}
               />
             )}
-            <IconWrapper $active={isActive}>
-              <Icon size={22} strokeWidth={isActive ? 2.5 : 2} />
-            </IconWrapper>
-            <span>{item.label}</span>
+            <IconWrap>
+              <Icon size={20} strokeWidth={active ? 2.2 : 1.8} aria-hidden="true" />
+              {item.href === '/katalog' && totalCount > 0 && (
+                <BadgeCount aria-label={`${totalCount} item di keranjang`}>
+                  {totalCount}
+                </BadgeCount>
+              )}
+            </IconWrap>
+            <span className="label">{item.label}</span>
           </NavItem>
         );
       })}
-    </BottomNavContainer>
+    </BottomNavBar>
   );
 }

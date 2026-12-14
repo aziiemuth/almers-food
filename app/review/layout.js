@@ -1,21 +1,20 @@
 export const metadata = {
-  title: 'Review & Testimoni Pelanggan',
+  title: 'Ulasan & Masukan Pelanggan',
   description:
-    'Ulasan jujur pelanggan Almers Food. "Pastelnya renyah, isian gurih..." - Kak Ayu. "Kroketnya lembut, creamy..." - Mas Budi. Baca testimoni selengkapnya.',
+    'Kirim ulasan pembelian Almers Food Banyuwangi melalui WhatsApp atau lihat ulasan resmi pelanggan di Google Maps.',
   keywords: [
     'review almers food',
-    'testimoni almers food banyuwangi',
+    'ulasan almers food banyuwangi',
     'review frozen food banyuwangi',
-    'ulasan frozen food banyuwangi',
-    'almers food banyuwangi terpercaya',
+    'google maps almers food',
   ],
   alternates: {
     canonical: 'https://almersfood.web.id/review',
   },
   openGraph: {
-    title: 'Review & Testimoni Pelanggan - Almers Food Banyuwangi',
+    title: 'Ulasan & Masukan Pelanggan | Almers Food Banyuwangi',
     description:
-      'Ulasan jujur pelanggan Almers Food Banyuwangi. Rasa lezat, higienis, halal, dan dipercaya pelanggan.',
+      'Kirim ulasan pembelian Almers Food Banyuwangi atau lihat ulasan resmi di Google Maps.',
     url: 'https://almersfood.web.id/review',
     siteName: 'Almers Food Banyuwangi',
     locale: 'id_ID',
@@ -26,22 +25,22 @@ export const metadata = {
         width: 1200,
         height: 630,
         type: 'image/jpeg',
-        alt: 'Review Pelanggan Almers Food Banyuwangi',
+        alt: 'Ulasan Pelanggan Almers Food Banyuwangi',
       },
       {
         url: 'https://almersfood.web.id/foto/og-image-square.jpg',
         width: 600,
         height: 600,
         type: 'image/jpeg',
-        alt: 'Review Pelanggan Almers Food Banyuwangi',
+        alt: 'Ulasan Pelanggan Almers Food Banyuwangi',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Review & Testimoni Pelanggan - Almers Food Banyuwangi',
+    title: 'Ulasan & Masukan Pelanggan | Almers Food Banyuwangi',
     description:
-      'Ulasan jujur pelanggan Almers Food Banyuwangi. Rasa lezat, higienis, halal, dan dipercaya pelanggan.',
+      'Kirim ulasan pembelian Almers Food Banyuwangi atau lihat ulasan resmi di Google Maps.',
     images: ['https://almersfood.web.id/foto/og-image.jpg'],
   },
 };

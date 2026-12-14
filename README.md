@@ -17,10 +17,10 @@ Website modern untuk brand frozen food **Almers Food**. Dibangun dengan Next.js,
 
 | Route      | Deskripsi                                                  |
 | ---------- | ---------------------------------------------------------- |
-| `/`        | Beranda — Hero slider, fitur, produk unggulan, testimonial |
-| `/tentang` | Tentang Kami — Cerita brand, visi, komitmen kualitas       |
-| `/review`  | Review — Testimoni pelanggan                               |
-| `/katalog` | Katalog — Produk, keranjang, checkout via WhatsApp         |
+| `/`        | Beranda: Hero slider, fitur, produk unggulan, testimonial |
+| `/tentang` | Tentang Kami: Cerita brand, visi, komitmen kualitas       |
+| `/review`  | Review: Testimoni pelanggan                               |
+| `/katalog` | Katalog: Produk, keranjang, checkout via WhatsApp         |
 
 ## Instalasi
 
