@@ -29,9 +29,9 @@ const TopButton = styled(motion.button)`
   }
 
   @media (max-width: 768px) {
-    bottom: calc(84px + env(safe-area-inset-bottom));
-    left: 16px;
-    right: auto;
+    bottom: calc(148px + env(safe-area-inset-bottom));
+    right: 16px;
+    left: auto;
   }
 `;
 

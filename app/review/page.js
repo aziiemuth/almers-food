@@ -47,10 +47,16 @@ const PageTitle = styled.h1`
   font-family: ${({ theme }) => theme.fonts.display};
   font-size: clamp(2.25rem, 4.2vw, 3.35rem);
   font-weight: 700;
-  line-height: 1.08;
+  line-height: 1.12;
   color: ${({ theme }) => theme.colors.text};
   margin-bottom: 12px;
   max-width: 18ch;
+
+  @media (max-width: 600px) {
+    font-size: 2rem;
+    line-height: 1.18;
+    max-width: 100%;
+  }
 `;
 
 const PageSubtitle = styled.p`
@@ -335,8 +341,8 @@ const BottomBanner = styled.section`
 `;
 
 const BannerBox = styled.div`
-  background: ${({ theme }) => theme.colors.midnight};
-  border: 1px solid ${({ theme }) => theme.colors.border};
+  background: ${({ theme }) => theme.colors.warmAmberBand};
+  border: 1px solid rgba(245, 213, 160, 0.22);
   border-radius: ${({ theme }) => theme.radius.md};
   padding: 36px;
   display: flex;

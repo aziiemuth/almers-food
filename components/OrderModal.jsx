@@ -304,6 +304,7 @@ export default function OrderModal({ product, onClose }) {
       note: note.trim(),
       method,
       productName: product.name,
+      contents: product.contents,
       variant,
       qty,
       price: product.price,

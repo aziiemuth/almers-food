@@ -22,6 +22,7 @@ const useCartStore = create((set, get) => ({
           {
             productId: product.id,
             name: product.name,
+            contents: product.contents || '',
             price: product.price,
             selectedVariant,
             qty: 1,

@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { usePathname } from 'next/navigation';
 import styled from 'styled-components';
 import { MotionConfig } from 'framer-motion';
 import { Toaster } from 'sonner';
@@ -12,22 +13,26 @@ import ScrollToTop from '@/components/ScrollToTop';
 
 const PageWrapper = styled.div`
   min-height: 100dvh;
-  background: ${({ theme }) => theme.colors.background};
+  background-color: ${({ theme }) => theme.colors.background};
+  background-image: ${({ theme }) => theme.colors.backgroundGradient};
   color: ${({ theme }) => theme.colors.text};
   display: flex;
   flex-direction: column;
 `;
 
 const Main = styled.main`
-  padding-top: 72px;
+  padding-top: ${({ $isHome }) => ($isHome ? '0' : '72px')};
   flex: 1;
 
   @media (max-width: 768px) {
-    padding-top: 64px;
+    padding-top: ${({ $isHome }) => ($isHome ? '0' : '64px')};
   }
 `;
 
 export default function ClientLayout({ children }) {
+  const pathname = usePathname();
+  const isHome = pathname === '/';
+
   return (
     <MotionConfig reducedMotion="user">
       <ThemeProviderWrapper>
@@ -36,7 +41,7 @@ export default function ClientLayout({ children }) {
             Lewati ke konten utama
           </a>
           <Navbar />
-          <Main id="main-content" tabIndex={-1}>
+          <Main id="main-content" tabIndex={-1} $isHome={isHome}>
             {children}
           </Main>
           <Footer />

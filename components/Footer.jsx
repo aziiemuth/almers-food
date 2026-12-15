@@ -8,7 +8,7 @@ import { MapPin, Phone, Clock } from 'lucide-react';
 import { FaWhatsapp, FaInstagram } from 'react-icons/fa';
 
 const FooterRoot = styled.footer`
-  background: #080706;
+  background: linear-gradient(180deg, #120C07 0%, #050505 100%);
   border-top: 1px solid ${({ theme }) => theme.colors.border};
   color: ${({ theme }) => theme.colors.textSecondary};
   padding: 64px 24px 32px;

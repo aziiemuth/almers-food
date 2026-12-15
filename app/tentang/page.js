@@ -128,8 +128,12 @@ const FactCell = styled.div`
     font-size: 1.8rem;
     font-weight: 700;
     color: ${({ theme }) => theme.colors.primary};
-    line-height: 1.1;
+    line-height: 1.15;
     margin-bottom: 4px;
+
+    @media (max-width: 480px) {
+      font-size: 1.45rem;
+    }
   }
 
   p.lbl {
@@ -254,12 +258,12 @@ const TimelineEntry = styled.div`
   }
 `;
 
-/* ===== PRINCIPLES BAND (MIDNIGHT CONTRAST) ===== */
-const MidnightBand = styled.section`
+/* ===== PRINCIPLES BAND (WARM AMBER CONTRAST) ===== */
+const WarmContrastBand = styled.section`
   padding: clamp(4rem, 7vw, 6.5rem) 0;
-  background: ${({ theme }) => theme.colors.midnight};
-  border-top: 1px solid ${({ theme }) => theme.colors.border};
-  border-bottom: 1px solid ${({ theme }) => theme.colors.border};
+  background: ${({ theme }) => theme.colors.warmAmberBand};
+  border-top: 1px solid rgba(245, 213, 160, 0.22);
+  border-bottom: 1px solid rgba(245, 213, 160, 0.22);
 `;
 
 const PrinciplesGrid = styled.div`
@@ -277,10 +281,6 @@ const PrinciplesGrid = styled.div`
 const PrincipleRow = styled.div`
   padding: 18px 0;
   border-bottom: 1px solid ${({ theme }) => theme.colors.border};
-
-  &:first-child {
-    border-top: 1px solid ${({ theme }) => theme.colors.border};
-  }
 
   h3 {
     font-family: ${({ theme }) => theme.fonts.display};
@@ -661,7 +661,7 @@ export default function TentangPage() {
         </Container>
       </SectionBlock>
 
-      <MidnightBand>
+      <WarmContrastBand>
         <Container>
           <PrinciplesGrid>
             <AnimatedSection>
@@ -675,18 +675,20 @@ export default function TentangPage() {
             </AnimatedSection>
 
             <AnimatedSection delay={0.1}>
-              <div>
-                {principles.map((p) => (
-                  <PrincipleRow key={p.title}>
-                    <h3>{p.title}</h3>
-                    <p>{p.desc}</p>
-                  </PrincipleRow>
+              <div style={{ borderTop: '1px solid rgba(245, 213, 160, 0.16)' }}>
+                {principles.map((p, idx) => (
+                  <AnimatedSection key={p.title} delay={idx * 0.1}>
+                    <PrincipleRow>
+                      <h3>{p.title}</h3>
+                      <p>{p.desc}</p>
+                    </PrincipleRow>
+                  </AnimatedSection>
                 ))}
               </div>
             </AnimatedSection>
           </PrinciplesGrid>
         </Container>
-      </MidnightBand>
+      </WarmContrastBand>
 
       <SectionBlock>
         <Container>
@@ -724,14 +726,16 @@ export default function TentangPage() {
 
             <AnimatedSection delay={0.1}>
               <ShippingSteps>
-                {shippingSteps.map((s) => (
-                  <StepItem key={s.step}>
-                    <span className="step">{s.step}</span>
-                    <div>
-                      <h3>{s.title}</h3>
-                      <p>{s.desc}</p>
-                    </div>
-                  </StepItem>
+                {shippingSteps.map((s, idx) => (
+                  <AnimatedSection key={s.step} delay={idx * 0.1}>
+                    <StepItem>
+                      <span className="step">{s.step}</span>
+                      <div>
+                        <h3>{s.title}</h3>
+                        <p>{s.desc}</p>
+                      </div>
+                    </StepItem>
+                  </AnimatedSection>
                 ))}
               </ShippingSteps>
             </AnimatedSection>

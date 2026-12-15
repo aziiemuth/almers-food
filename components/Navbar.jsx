@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import styled from 'styled-components';
+import { motion, useScroll, useSpring, useReducedMotion } from 'framer-motion';
 import { ShoppingBag } from 'lucide-react';
 import useCartStore from '@/store/cartStore';
 
@@ -14,12 +15,28 @@ const HeaderBar = styled.header`
   left: 0;
   right: 0;
   z-index: ${({ theme }) => theme.zIndex.stickyNav};
-  background: ${({ theme, $scrolled }) => ($scrolled ? theme.colors.navBgSolid : theme.colors.navBg)};
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: ${({ theme, $scrolled }) =>
+    $scrolled ? theme.colors.navBgSolid : 'transparent'};
+  backdrop-filter: ${({ $scrolled }) => ($scrolled ? 'blur(12px)' : 'none')};
+  -webkit-backdrop-filter: ${({ $scrolled }) => ($scrolled ? 'blur(12px)' : 'none')};
   border-bottom: 1px solid
-    ${({ theme, $scrolled }) => ($scrolled ? theme.colors.border : theme.colors.borderLight)};
-  transition: background 0.25s ease, border-color 0.25s ease;
+    ${({ theme, $scrolled }) => ($scrolled ? theme.colors.border : 'transparent')};
+  box-shadow: ${({ $scrolled }) =>
+    $scrolled ? '0 8px 28px rgba(0, 0, 0, 0.55)' : 'none'};
+  transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+`;
+
+const ScrollProgressLine = styled(motion.div)`
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, ${({ theme }) => theme.colors.accent}, ${({ theme }) => theme.colors.primary});
+  transform-origin: left center;
+  pointer-events: none;
+  opacity: ${({ $visible }) => ($visible ? 1 : 0)};
+  transition: opacity 0.25s ease;
 `;
 
 const NavInner = styled.nav`
@@ -130,11 +147,20 @@ const CartLink = styled(Link)`
   padding: 0 14px;
   border-radius: ${({ theme }) => theme.radius.md};
   border: 1px solid ${({ theme }) => theme.colors.borderStrong};
-  background: ${({ theme }) => theme.colors.surface};
+  background: rgba(5, 5, 5, 0.58);
   color: ${({ theme }) => theme.colors.text};
   font-size: 0.85rem;
   font-weight: 500;
   transition: border-color 0.2s ease, background-color 0.2s ease;
+
+  @media (max-width: 440px) {
+    padding: 0 10px;
+    gap: 6px;
+
+    span.cart-label {
+      display: none;
+    }
+  }
 
   &:hover {
     border-color: ${({ theme }) => theme.colors.primary};
@@ -189,6 +215,13 @@ export default function Navbar() {
   const pathname = usePathname();
   const items = useCartStore((state) => state.items);
   const totalCount = items.reduce((sum, item) => sum + item.qty, 0);
+  const shouldReduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 20,
+    restDelta: 0.001,
+  });
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 24);
@@ -234,12 +267,15 @@ export default function Navbar() {
         <NavActions>
           <CartLink href="/katalog" aria-label={`Keranjang belanja, ${totalCount} item`}>
             <ShoppingBag size={17} aria-hidden="true" />
-            <span>Keranjang</span>
+            <span className="cart-label">Keranjang</span>
             <CartCount $hasItems={totalCount > 0}>{totalCount}</CartCount>
           </CartLink>
           <OrderNowLink href="/katalog">Pilih Menu</OrderNowLink>
         </NavActions>
       </NavInner>
+      {!shouldReduceMotion && (
+        <ScrollProgressLine style={{ scaleX }} $visible={scrolled} aria-hidden="true" />
+      )}
     </HeaderBar>
   );
 }

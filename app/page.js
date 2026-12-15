@@ -1,11 +1,11 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import styled from 'styled-components';
-import { motion } from 'framer-motion';
+import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 import {
   ShoppingBag,
   ChevronLeft,
@@ -41,18 +41,24 @@ const SectionBlock = styled.section`
 
 const ContrastBand = styled.section`
   padding: clamp(4rem, 8vw, 7rem) 0;
-  background: ${({ theme }) => theme.colors.midnight};
-  border-top: 1px solid ${({ theme }) => theme.colors.border};
-  border-bottom: 1px solid ${({ theme }) => theme.colors.border};
+  background: ${({ theme }) => theme.colors.warmAmberBand};
+  border-top: 1px solid rgba(245, 213, 160, 0.22);
+  border-bottom: 1px solid rgba(245, 213, 160, 0.22);
 `;
 
 const EyebrowMeta = styled.p`
   font-family: ${({ theme }) => theme.fonts.mono};
   font-size: 0.78rem;
+  line-height: 1.45;
   color: ${({ theme }) => theme.colors.primary};
   letter-spacing: 0.06em;
   text-transform: uppercase;
   margin-bottom: 12px;
+
+  @media (max-width: 600px) {
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+  }
 `;
 
 const SectionHeading = styled.h2`
@@ -64,6 +70,12 @@ const SectionHeading = styled.h2`
   color: ${({ theme }) => theme.colors.text};
   max-width: 24ch;
   margin-bottom: 14px;
+
+  @media (max-width: 600px) {
+    font-size: 1.85rem;
+    line-height: 1.18;
+    max-width: 100%;
+  }
 `;
 
 const SectionLead = styled.p`
@@ -73,82 +85,119 @@ const SectionLead = styled.p`
   max-width: 62ch;
 `;
 
-/* ===== HERO: SPLIT SCREEN TENEBRISM ===== */
+/* ===== HERO: FULL-BLEED TENEBRISM CROSSFADE BACKGROUND ===== */
 const HeroSection = styled.section`
   position: relative;
-  min-height: calc(100dvh - 72px);
+  min-height: 100dvh;
   display: flex;
   align-items: center;
-  padding: 40px 0 56px;
+  padding: 112px 0 72px;
   overflow: hidden;
+  background: #050505;
   border-bottom: 1px solid ${({ theme }) => theme.colors.borderLight};
 
   @media (max-width: 768px) {
-    min-height: auto;
-    padding: 28px 0 48px;
+    min-height: 92dvh;
+    padding: 96px 0 56px;
   }
 `;
 
-const HeroSpotlightGlow = styled.div`
+const HeroBgStage = styled(motion.div)`
+  position: absolute;
+  inset: -4% 0;
+  z-index: 0;
+  pointer-events: none;
+  will-change: transform;
+`;
+
+const HeroBgSlide = styled.div`
   position: absolute;
   inset: 0;
-  background: radial-gradient(
-    circle at 72% 48%,
-    rgba(245, 213, 160, 0.14) 0%,
-    rgba(58, 42, 26, 0.22) 34%,
-    rgba(5, 5, 5, 0) 68%
-  );
-  pointer-events: none;
+  opacity: ${({ $active }) => ($active ? 1 : 0)};
+  transition: opacity 1.1s ease-in-out;
+  will-change: opacity;
+`;
 
-  @media (max-width: 900px) {
-    background: radial-gradient(
-      circle at 50% 72%,
-      rgba(245, 213, 160, 0.13) 0%,
-      rgba(58, 42, 26, 0.2) 40%,
-      rgba(5, 5, 5, 0) 74%
+const HeroScrim = styled.div`
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(5, 5, 5, 0.78) 0%,
+      rgba(5, 5, 5, 0.18) 26%,
+      rgba(5, 5, 5, 0.22) 72%,
+      rgba(10, 7, 5, 0.96) 100%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(5, 5, 5, 0.94) 0%,
+      rgba(5, 5, 5, 0.82) 44%,
+      rgba(5, 5, 5, 0.45) 75%,
+      rgba(5, 5, 5, 0.34) 100%
     );
+
+  @media (max-width: 768px) {
+    background:
+      linear-gradient(
+        180deg,
+        rgba(5, 5, 5, 0.84) 0%,
+        rgba(5, 5, 5, 0.68) 45%,
+        rgba(5, 5, 5, 0.92) 100%
+      );
   }
 `;
 
-const HeroGrid = styled.div`
+const HeroInner = styled.div`
   position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: 48px;
-  align-items: center;
-
-  @media (max-width: 960px) {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
-  }
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
 `;
 
 const HeroCopy = styled(motion.div)`
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  max-width: 680px;
   min-width: 0;
 `;
 
 const HeroTitle = styled.h1`
   font-family: ${({ theme }) => theme.fonts.display};
-  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-size: clamp(2.5rem, 5.2vw, 4.2rem);
   font-weight: 700;
   line-height: 1.04;
   letter-spacing: -0.02em;
   color: ${({ theme }) => theme.colors.text};
-  text-shadow: 0 8px 32px rgba(0, 0, 0, 0.85);
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.9);
   margin-bottom: 18px;
   max-width: 15ch;
+
+  @media (max-width: 600px) {
+    font-size: 2.15rem;
+    line-height: 1.14;
+    max-width: 100%;
+    margin-bottom: 14px;
+  }
 `;
 
 const HeroSubtitle = styled.p`
   font-size: 1rem;
   line-height: 1.65;
-  color: ${({ theme }) => theme.colors.textSecondary};
+  color: ${({ theme }) => theme.colors.text};
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
   max-width: 54ch;
   margin-bottom: 28px;
+
+  @media (max-width: 600px) {
+    font-size: 0.94rem;
+    line-height: 1.65;
+    margin-bottom: 22px;
+  }
 `;
 
 const HeroActions = styled.div`
@@ -227,25 +276,38 @@ const SecondaryExternalCTA = styled.a`
   }
 `;
 
-const HeroFactsStrip = styled.div`
-  margin-top: 32px;
-  padding-top: 20px;
-  border-top: 1px solid ${({ theme }) => theme.colors.border};
+/* ===== HERO FOOTER CONTROLS (CAPTION + SLIDE BAR) ===== */
+const HeroBottomRow = styled.div`
   display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
   flex-wrap: wrap;
-  gap: 18px 28px;
-  width: 100%;
+  padding-top: 24px;
+  border-top: 1px solid rgba(245, 213, 160, 0.2);
+`;
+
+const HeroFactsStrip = styled.div`
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, auto));
+  gap: 16px 28px;
+
+  @media (max-width: 600px) {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
 `;
 
 const HeroFact = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
 
   span.label {
     font-family: ${({ theme }) => theme.fonts.mono};
     font-size: 0.72rem;
-    color: ${({ theme }) => theme.colors.textMuted};
+    color: ${({ theme }) => theme.colors.textSecondary};
     text-transform: uppercase;
   }
 
@@ -256,22 +318,25 @@ const HeroFact = styled.div`
   }
 `;
 
-/* ===== HERO VISUAL STAGE ===== */
-const StageCard = styled.div`
-  min-width: 0;
-  background: ${({ theme }) => theme.colors.surface};
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  border-radius: ${({ theme }) => theme.radius.md};
-  overflow: hidden;
-  box-shadow: ${({ theme }) => theme.colors.shadowLift};
+const StageControlsWrap = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  @media (max-width: 600px) {
+    width: 100%;
+    justify-content: space-between;
+    padding-top: 12px;
+    border-top: 1px solid rgba(245, 213, 160, 0.14);
+  }
 `;
 
-const StageImageBox = styled.div`
-  position: relative;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  background: #0b0907;
-  overflow: hidden;
+const SlideCaptionTag = styled.span`
+  font-family: ${({ theme }) => theme.fonts.mono};
+  font-size: 0.76rem;
+  color: ${({ theme }) => theme.colors.textSecondary};
+  max-width: 30ch;
 `;
 
 const StageVignette = styled.div`
@@ -279,39 +344,6 @@ const StageVignette = styled.div`
   inset: 0;
   background: ${({ theme }) => theme.colors.vignette};
   pointer-events: none;
-`;
-
-const StageBar = styled.div`
-  padding: 16px 20px;
-  background: ${({ theme }) => theme.colors.surfaceElevated};
-  border-top: 1px solid ${({ theme }) => theme.colors.border};
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-
-  @media (max-width: 480px) {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-`;
-
-const StageCaption = styled.div`
-  min-width: 0;
-
-  p.title {
-    font-family: ${({ theme }) => theme.fonts.display};
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: ${({ theme }) => theme.colors.text};
-    line-height: 1.2;
-  }
-
-  p.desc {
-    font-size: 0.84rem;
-    color: ${({ theme }) => theme.colors.textMuted};
-    margin-top: 2px;
-  }
 `;
 
 const StageControls = styled.div`
@@ -333,7 +365,7 @@ const StageIconButton = styled.button`
   height: 44px;
   border-radius: ${({ theme }) => theme.radius.md};
   border: 1px solid ${({ theme }) => theme.colors.borderStrong};
-  background: ${({ theme }) => theme.colors.surface};
+  background: rgba(5, 5, 5, 0.72);
   color: ${({ theme }) => theme.colors.text};
   display: inline-flex;
   align-items: center;
@@ -458,9 +490,10 @@ const HeroProductCard = styled.article`
 const HeroProductMedia = styled.div`
   position: relative;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 10;
   background: #0d0b09;
   overflow: hidden;
+  border-bottom: 1px solid ${({ theme }) => theme.colors.borderLight};
 `;
 
 const HeroProductBody = styled.div`
@@ -473,17 +506,19 @@ const HeroProductBody = styled.div`
 const StackedCardsColumn = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
   min-width: 0;
+  height: 100%;
 `;
 
 const CompactProductCard = styled.article`
+  width: 100%;
   background: ${({ theme }) => theme.colors.surfaceElevated};
   border: 1px solid ${({ theme }) => theme.colors.border};
   border-radius: ${({ theme }) => theme.radius.md};
   overflow: hidden;
   display: grid;
-  grid-template-columns: 168px minmax(0, 1fr);
+  grid-template-columns: 200px minmax(0, 1fr);
   flex: 1;
   transition: border-color 0.2s ease, transform 0.2s ease;
 
@@ -500,21 +535,27 @@ const CompactProductCard = styled.article`
 const CompactMedia = styled.div`
   position: relative;
   width: 100%;
-  min-height: 168px;
-  aspect-ratio: 1 / 1;
+  height: 100%;
+  min-height: 185px;
   background: #0d0b09;
+  overflow: hidden;
+  border-right: 1px solid ${({ theme }) => theme.colors.borderLight};
 
   @media (max-width: 560px) {
+    height: auto;
+    min-height: 0;
     aspect-ratio: 4 / 3;
+    border-right: none;
+    border-bottom: 1px solid ${({ theme }) => theme.colors.borderLight};
   }
 `;
 
 const CompactBody = styled.div`
-  padding: 20px;
+  padding: 20px 22px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
 `;
 
 const ProductMeta = styled.span`
@@ -543,6 +584,8 @@ const ProductDesc = styled.p`
 
 const ProductFooter = styled.div`
   margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid ${({ theme }) => theme.colors.borderLight};
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -594,6 +637,7 @@ const CommitmentGrid = styled.div`
 const CommitmentList = styled.div`
   display: flex;
   flex-direction: column;
+  border-top: 1px solid ${({ theme }) => theme.colors.border};
 `;
 
 const CommitmentRow = styled.div`
@@ -602,10 +646,6 @@ const CommitmentRow = styled.div`
   gap: 16px;
   padding: 20px 0;
   border-bottom: 1px solid ${({ theme }) => theme.colors.border};
-
-  &:first-child {
-    border-top: 1px solid ${({ theme }) => theme.colors.border};
-  }
 `;
 
 const CommitmentNum = styled.span`
@@ -770,6 +810,14 @@ export default function HomePage() {
   const [slideIndex, setSlideIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [orderProduct, setOrderProduct] = useState(null);
+  const heroRef = useRef(null);
+  const shouldReduceMotion = useReducedMotion();
+  const { scrollYProgress: heroScrollProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+  const bgParallaxY = useTransform(heroScrollProgress, [0, 1], ['0%', '8%']);
+  const bgScale = useTransform(heroScrollProgress, [0, 1], [1, 1.05]);
 
   useEffect(() => {
     if (!isPlaying) return undefined;
@@ -793,11 +841,35 @@ export default function HomePage() {
 
   return (
     <>
-      {/* 1. SPLIT-SCREEN TENEBRISM HERO */}
-      <HeroSection>
-        <HeroSpotlightGlow aria-hidden="true" />
+      {/* 1. FULL-BLEED TENEBRISM CROSSFADE HERO */}
+      <HeroSection
+        ref={heroRef}
+        aria-roledescription="carousel"
+        aria-label="Sorotan latar belakang Almers Food"
+      >
+        <HeroBgStage
+          aria-hidden="true"
+          style={shouldReduceMotion ? undefined : { y: bgParallaxY, scale: bgScale }}
+        >
+          {heroSlides.map((slide, idx) => (
+            <HeroBgSlide key={slide.image} $active={idx === slideIndex}>
+              <Image
+                src={slide.image}
+                alt={idx === slideIndex ? slide.alt : ''}
+                fill
+                sizes="100vw"
+                style={{ objectFit: 'cover' }}
+                priority={idx === 0}
+                loading="eager"
+                fetchPriority={idx === 0 ? 'high' : 'auto'}
+              />
+            </HeroBgSlide>
+          ))}
+        </HeroBgStage>
+        <HeroScrim aria-hidden="true" />
+
         <Container style={{ width: '100%' }}>
-          <HeroGrid>
+          <HeroInner>
             <HeroCopy
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
@@ -818,12 +890,17 @@ export default function HomePage() {
                   <FaWhatsapp size={19} aria-hidden="true" />
                   Pesan via WhatsApp
                 </PrimaryCTA>
-                <SecondaryCTA href="/katalog">
+                <SecondaryCTA
+                  href="/katalog"
+                  style={{ background: 'rgba(5, 5, 5, 0.55)' }}
+                >
                   <ShoppingBag size={18} aria-hidden="true" />
                   Jelajahi Katalog Menu
                 </SecondaryCTA>
               </HeroActions>
+            </HeroCopy>
 
+            <HeroBottomRow>
               <HeroFactsStrip>
                 <HeroFact>
                   <span className="label">Menu Tersedia</span>
@@ -838,34 +915,9 @@ export default function HomePage() {
                   <span className="value">Styrofoam + Ice Gel</span>
                 </HeroFact>
               </HeroFactsStrip>
-            </HeroCopy>
 
-            <StageCard aria-roledescription="carousel" aria-label="Galeri produk unggulan">
-              <StageImageBox>
-                <Image
-                  key={currentSlide.image}
-                  src={currentSlide.image}
-                  alt={currentSlide.alt}
-                  width={1200}
-                  height={900}
-                  sizes="(max-width: 960px) 100vw, 48vw"
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'cover',
-                    display: 'block',
-                  }}
-                  priority
-                  loading="eager"
-                  fetchPriority="high"
-                />
-                <StageVignette aria-hidden="true" />
-              </StageImageBox>
-              <StageBar>
-                <StageCaption>
-                  <p className="title">{currentSlide.title}</p>
-                  <p className="desc">{currentSlide.desc}</p>
-                </StageCaption>
+              <StageControlsWrap>
+                <SlideCaptionTag>{currentSlide.title}</SlideCaptionTag>
                 <StageControls>
                   <SlideIndex aria-live="polite">
                     0{slideIndex + 1} / 0{heroSlides.length}
@@ -873,14 +925,14 @@ export default function HomePage() {
                   <StageIconButton
                     type="button"
                     onClick={handlePrevSlide}
-                    aria-label="Slide sebelumnya"
+                    aria-label="Latar belakang sebelumnya"
                   >
                     <ChevronLeft size={18} aria-hidden="true" />
                   </StageIconButton>
                   <StageIconButton
                     type="button"
                     onClick={() => setIsPlaying((prev) => !prev)}
-                    aria-label={isPlaying ? 'Jeda pergantian slide' : 'Putar pergantian slide'}
+                    aria-label={isPlaying ? 'Jeda pergantian latar belakang' : 'Putar pergantian latar belakang'}
                   >
                     {isPlaying ? (
                       <Pause size={16} aria-hidden="true" />
@@ -891,14 +943,14 @@ export default function HomePage() {
                   <StageIconButton
                     type="button"
                     onClick={handleNextSlide}
-                    aria-label="Slide berikutnya"
+                    aria-label="Latar belakang berikutnya"
                   >
                     <ChevronRight size={18} aria-hidden="true" />
                   </StageIconButton>
                 </StageControls>
-              </StageBar>
-            </StageCard>
-          </HeroGrid>
+              </StageControlsWrap>
+            </HeroBottomRow>
+          </HeroInner>
         </Container>
       </HeroSection>
 
@@ -1052,14 +1104,16 @@ export default function HomePage() {
 
             <AnimatedSection delay={0.1}>
               <CommitmentList>
-                {commitments.map((item) => (
-                  <CommitmentRow key={item.num}>
-                    <CommitmentNum>{item.num}</CommitmentNum>
-                    <CommitmentText>
-                      <h3>{item.title}</h3>
-                      <p>{item.desc}</p>
-                    </CommitmentText>
-                  </CommitmentRow>
+                {commitments.map((item, idx) => (
+                  <AnimatedSection key={item.num} delay={idx * 0.1}>
+                    <CommitmentRow>
+                      <CommitmentNum>{item.num}</CommitmentNum>
+                      <CommitmentText>
+                        <h3>{item.title}</h3>
+                        <p>{item.desc}</p>
+                      </CommitmentText>
+                    </CommitmentRow>
+                  </AnimatedSection>
                 ))}
               </CommitmentList>
             </AnimatedSection>
