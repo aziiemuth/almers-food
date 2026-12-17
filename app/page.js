@@ -875,6 +875,7 @@ export default function HomePage() {
                 alt={idx === slideIndex ? slide.alt : ''}
                 fill
                 sizes="100vw"
+                quality={90}
                 style={{ objectFit: 'cover' }}
                 priority={idx === 0}
                 loading="eager"
