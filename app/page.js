@@ -97,8 +97,11 @@ const HeroSection = styled.section`
   border-bottom: 1px solid ${({ theme }) => theme.colors.borderLight};
 
   @media (max-width: 768px) {
-    min-height: 92dvh;
-    padding: 96px 0 56px;
+    min-height: auto;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 76px 16px 44px;
+    background: transparent;
   }
 `;
 
@@ -108,6 +111,20 @@ const HeroBgStage = styled(motion.div)`
   z-index: 0;
   pointer-events: none;
   will-change: transform;
+
+  @media (max-width: 768px) {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: ${({ theme }) => theme.radius.md};
+    overflow: hidden;
+    border: 1px solid ${({ theme }) => theme.colors.border};
+    background: ${({ theme }) => theme.colors.surface};
+    box-shadow: ${({ theme }) => theme.colors.shadow};
+    margin-bottom: 20px;
+    transform: none !important;
+  }
 `;
 
 const HeroBgSlide = styled.div`
@@ -126,7 +143,15 @@ const HeroScrim = styled.div`
   background: ${({ theme }) => theme.colors.heroOverlayScrim};
 
   @media (max-width: 768px) {
-    background: ${({ theme }) => theme.colors.heroOverlayScrimMobile};
+    display: none;
+  }
+`;
+
+const HeroContainer = styled(Container)`
+  width: 100%;
+
+  @media (max-width: 768px) {
+    padding: 0;
   }
 `;
 
@@ -860,7 +885,7 @@ export default function HomePage() {
         </HeroBgStage>
         <HeroScrim aria-hidden="true" />
 
-        <Container style={{ width: '100%' }}>
+        <HeroContainer>
           <HeroInner>
             <HeroCopy
               initial={{ opacity: 0, y: 16 }}
@@ -940,7 +965,7 @@ export default function HomePage() {
               </StageControlsWrap>
             </HeroBottomRow>
           </HeroInner>
-        </Container>
+        </HeroContainer>
       </HeroSection>
 
       {/* 2. ZIG-ZAG KITCHEN HIGHLIGHTS */}

@@ -750,7 +750,7 @@ const MobileCartBar = styled.div`
   }
 
   @media (max-width: 768px) {
-    bottom: calc(74px + env(safe-area-inset-bottom));
+    bottom: calc(86px + env(safe-area-inset-bottom));
   }
 `;
 

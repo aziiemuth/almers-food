@@ -29,7 +29,7 @@ const TopButton = styled(motion.button)`
   }
 
   @media (max-width: 768px) {
-    bottom: calc(148px + env(safe-area-inset-bottom));
+    bottom: calc(158px + env(safe-area-inset-bottom));
     right: 16px;
     left: auto;
   }
