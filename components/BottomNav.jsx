@@ -20,7 +20,7 @@ const BottomNavBar = styled.nav`
   justify-content: space-around;
   align-items: stretch;
   padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
-  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.65);
+  box-shadow: ${({ theme }) => theme.colors.shadowLift};
 
   @media (max-width: 768px) {
     display: flex;

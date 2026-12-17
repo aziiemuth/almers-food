@@ -6,8 +6,9 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import styled from 'styled-components';
 import { motion, useScroll, useSpring, useReducedMotion } from 'framer-motion';
-import { ShoppingBag } from 'lucide-react';
+import { ShoppingBag, Sun, Moon } from 'lucide-react';
 import useCartStore from '@/store/cartStore';
+import useThemeStore from '@/store/themeStore';
 
 const HeaderBar = styled.header`
   position: fixed;
@@ -21,8 +22,7 @@ const HeaderBar = styled.header`
   -webkit-backdrop-filter: ${({ $scrolled }) => ($scrolled ? 'blur(12px)' : 'none')};
   border-bottom: 1px solid
     ${({ theme, $scrolled }) => ($scrolled ? theme.colors.border : 'transparent')};
-  box-shadow: ${({ $scrolled }) =>
-    $scrolled ? '0 8px 28px rgba(0, 0, 0, 0.55)' : 'none'};
+  box-shadow: ${({ theme, $scrolled }) => ($scrolled ? theme.colors.navShadow : 'none')};
   transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
 `;
 
@@ -147,7 +147,7 @@ const CartLink = styled(Link)`
   padding: 0 14px;
   border-radius: ${({ theme }) => theme.radius.md};
   border: 1px solid ${({ theme }) => theme.colors.borderStrong};
-  background: rgba(5, 5, 5, 0.58);
+  background: ${({ theme }) => theme.colors.navPillBg};
   color: ${({ theme }) => theme.colors.text};
   font-size: 0.85rem;
   font-weight: 500;
@@ -161,6 +161,25 @@ const CartLink = styled(Link)`
       display: none;
     }
   }
+
+  &:hover {
+    border-color: ${({ theme }) => theme.colors.primary};
+    background: ${({ theme }) => theme.colors.surfaceHover};
+  }
+`;
+
+const ThemeToggleBtn = styled.button`
+  width: 44px;
+  height: 44px;
+  border-radius: ${({ theme }) => theme.radius.md};
+  border: 1px solid ${({ theme }) => theme.colors.borderStrong};
+  background: ${({ theme }) => theme.colors.navPillBg};
+  color: ${({ theme }) => theme.colors.primary};
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 
   &:hover {
     border-color: ${({ theme }) => theme.colors.primary};
@@ -215,6 +234,7 @@ export default function Navbar() {
   const pathname = usePathname();
   const items = useCartStore((state) => state.items);
   const totalCount = items.reduce((sum, item) => sum + item.qty, 0);
+  const { mode, toggleTheme } = useThemeStore();
   const shouldReduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
@@ -265,6 +285,19 @@ export default function Navbar() {
         </DesktopLinks>
 
         <NavActions>
+          <ThemeToggleBtn
+            type="button"
+            onClick={toggleTheme}
+            aria-label={mode === 'light' ? 'Aktifkan tema gelap' : 'Aktifkan tema terang'}
+            aria-pressed={mode === 'dark'}
+            title={mode === 'light' ? 'Mode Gelap' : 'Mode Terang'}
+          >
+            {mode === 'light' ? (
+              <Moon size={18} aria-hidden="true" />
+            ) : (
+              <Sun size={18} aria-hidden="true" />
+            )}
+          </ThemeToggleBtn>
           <CartLink href="/katalog" aria-label={`Keranjang belanja, ${totalCount} item`}>
             <ShoppingBag size={17} aria-hidden="true" />
             <span className="cart-label">Keranjang</span>

@@ -10,6 +10,7 @@ import Navbar from '@/components/Navbar';
 import BottomNav from '@/components/BottomNav';
 import Footer from '@/components/Footer';
 import ScrollToTop from '@/components/ScrollToTop';
+import useThemeStore from '@/store/themeStore';
 
 const PageWrapper = styled.div`
   min-height: 100dvh;
@@ -18,6 +19,7 @@ const PageWrapper = styled.div`
   color: ${({ theme }) => theme.colors.text};
   display: flex;
   flex-direction: column;
+  transition: background-color 0.25s ease, color 0.25s ease;
 `;
 
 const Main = styled.main`
@@ -32,6 +34,26 @@ const Main = styled.main`
 export default function ClientLayout({ children }) {
   const pathname = usePathname();
   const isHome = pathname === '/';
+  const mode = useThemeStore((state) => state.mode);
+
+  const toastStyle =
+    mode === 'dark'
+      ? {
+          fontFamily: "var(--font-poppins), 'Poppins', sans-serif",
+          background: '#15110D',
+          color: '#FFF8E7',
+          border: '1px solid #4A4A3A',
+          borderRadius: '8px',
+          zIndex: 500,
+        }
+      : {
+          fontFamily: "var(--font-poppins), 'Poppins', sans-serif",
+          background: '#FFFBF0',
+          color: '#231910',
+          border: '1px solid #8B7355',
+          borderRadius: '8px',
+          zIndex: 500,
+        };
 
   return (
     <MotionConfig reducedMotion="user">
@@ -50,14 +72,7 @@ export default function ClientLayout({ children }) {
           <Toaster
             position="top-center"
             toastOptions={{
-              style: {
-                fontFamily: "var(--font-poppins), 'Poppins', sans-serif",
-                background: '#15110D',
-                color: '#FFF8E7',
-                border: '1px solid #4A4A3A',
-                borderRadius: '8px',
-                zIndex: 500,
-              },
+              style: toastStyle,
             }}
           />
         </PageWrapper>

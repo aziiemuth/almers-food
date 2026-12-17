@@ -42,8 +42,8 @@ const SectionBlock = styled.section`
 const ContrastBand = styled.section`
   padding: clamp(4rem, 8vw, 7rem) 0;
   background: ${({ theme }) => theme.colors.warmAmberBand};
-  border-top: 1px solid rgba(245, 213, 160, 0.22);
-  border-bottom: 1px solid rgba(245, 213, 160, 0.22);
+  border-top: 1px solid ${({ theme }) => theme.colors.border};
+  border-bottom: 1px solid ${({ theme }) => theme.colors.border};
 `;
 
 const EyebrowMeta = styled.p`
@@ -93,7 +93,7 @@ const HeroSection = styled.section`
   align-items: center;
   padding: 112px 0 72px;
   overflow: hidden;
-  background: #050505;
+  background: ${({ theme }) => theme.colors.background};
   border-bottom: 1px solid ${({ theme }) => theme.colors.borderLight};
 
   @media (max-width: 768px) {
@@ -123,30 +123,10 @@ const HeroScrim = styled.div`
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background:
-    linear-gradient(
-      180deg,
-      rgba(5, 5, 5, 0.78) 0%,
-      rgba(5, 5, 5, 0.18) 26%,
-      rgba(5, 5, 5, 0.22) 72%,
-      rgba(10, 7, 5, 0.96) 100%
-    ),
-    linear-gradient(
-      90deg,
-      rgba(5, 5, 5, 0.94) 0%,
-      rgba(5, 5, 5, 0.82) 44%,
-      rgba(5, 5, 5, 0.45) 75%,
-      rgba(5, 5, 5, 0.34) 100%
-    );
+  background: ${({ theme }) => theme.colors.heroOverlayScrim};
 
   @media (max-width: 768px) {
-    background:
-      linear-gradient(
-        180deg,
-        rgba(5, 5, 5, 0.84) 0%,
-        rgba(5, 5, 5, 0.68) 45%,
-        rgba(5, 5, 5, 0.92) 100%
-      );
+    background: ${({ theme }) => theme.colors.heroOverlayScrimMobile};
   }
 `;
 
@@ -173,7 +153,7 @@ const HeroTitle = styled.h1`
   line-height: 1.04;
   letter-spacing: -0.02em;
   color: ${({ theme }) => theme.colors.text};
-  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.9);
+  text-shadow: ${({ theme }) => theme.colors.heroTextShadow};
   margin-bottom: 18px;
   max-width: 15ch;
 
@@ -189,7 +169,7 @@ const HeroSubtitle = styled.p`
   font-size: 1rem;
   line-height: 1.65;
   color: ${({ theme }) => theme.colors.text};
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+  text-shadow: ${({ theme }) => theme.colors.heroTextShadow};
   max-width: 54ch;
   margin-bottom: 28px;
 
@@ -284,7 +264,7 @@ const HeroBottomRow = styled.div`
   gap: 24px;
   flex-wrap: wrap;
   padding-top: 24px;
-  border-top: 1px solid rgba(245, 213, 160, 0.2);
+  border-top: 1px solid ${({ theme }) => theme.colors.border};
 `;
 
 const HeroFactsStrip = styled.div`
@@ -328,7 +308,7 @@ const StageControlsWrap = styled.div`
     width: 100%;
     justify-content: space-between;
     padding-top: 12px;
-    border-top: 1px solid rgba(245, 213, 160, 0.14);
+    border-top: 1px solid ${({ theme }) => theme.colors.borderLight};
   }
 `;
 
@@ -365,7 +345,7 @@ const StageIconButton = styled.button`
   height: 44px;
   border-radius: ${({ theme }) => theme.radius.md};
   border: 1px solid ${({ theme }) => theme.colors.borderStrong};
-  background: rgba(5, 5, 5, 0.72);
+  background: ${({ theme }) => theme.colors.heroControlBg};
   color: ${({ theme }) => theme.colors.text};
   display: inline-flex;
   align-items: center;
@@ -491,7 +471,7 @@ const HeroProductMedia = styled.div`
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 10;
-  background: #0d0b09;
+  background: ${({ theme }) => theme.colors.surface};
   overflow: hidden;
   border-bottom: 1px solid ${({ theme }) => theme.colors.borderLight};
 `;
@@ -537,7 +517,7 @@ const CompactMedia = styled.div`
   width: 100%;
   height: 100%;
   min-height: 185px;
-  background: #0d0b09;
+  background: ${({ theme }) => theme.colors.surface};
   overflow: hidden;
   border-right: 1px solid ${({ theme }) => theme.colors.borderLight};
 
@@ -702,6 +682,18 @@ const MapFrameBox = styled.div`
   @media (max-width: 600px) {
     aspect-ratio: 16 / 10;
   }
+`;
+
+const HeroSecondaryCTA = styled(SecondaryCTA)`
+  background: ${({ theme }) => theme.colors.heroSecondaryBg};
+`;
+
+const VisitHeading = styled.h3`
+  font-family: ${({ theme }) => theme.fonts.display};
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: ${({ theme }) => theme.colors.text};
+  line-height: 1.15;
 `;
 
 const VisitCard = styled.div`
@@ -890,13 +882,10 @@ export default function HomePage() {
                   <FaWhatsapp size={19} aria-hidden="true" />
                   Pesan via WhatsApp
                 </PrimaryCTA>
-                <SecondaryCTA
-                  href="/katalog"
-                  style={{ background: 'rgba(5, 5, 5, 0.55)' }}
-                >
+                <HeroSecondaryCTA href="/katalog">
                   <ShoppingBag size={18} aria-hidden="true" />
                   Jelajahi Katalog Menu
-                </SecondaryCTA>
+                </HeroSecondaryCTA>
               </HeroActions>
             </HeroCopy>
 
@@ -1150,17 +1139,7 @@ export default function HomePage() {
             <AnimatedSection delay={0.1}>
               <VisitCard>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-                  <h3
-                    style={{
-                      fontFamily: "var(--font-cormorant), 'Cormorant', Georgia, serif",
-                      fontSize: '1.75rem',
-                      fontWeight: 700,
-                      color: '#FFF8E7',
-                      lineHeight: 1.15,
-                    }}
-                  >
-                    Ambil di Tempat atau Antar ke Rumah Anda
-                  </h3>
+                  <VisitHeading>Ambil di Tempat atau Antar ke Rumah Anda</VisitHeading>
 
                   <InfoItem>
                     <MapPin size={18} aria-hidden="true" />

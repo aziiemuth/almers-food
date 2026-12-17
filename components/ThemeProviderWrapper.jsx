@@ -1,9 +1,25 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ThemeProvider } from 'styled-components';
-import { tenebrismTheme } from '@/lib/theme';
+import { lightTheme, darkTheme } from '@/lib/theme';
+import useThemeStore from '@/store/themeStore';
 
 export default function ThemeProviderWrapper({ children }) {
-  return <ThemeProvider theme={tenebrismTheme}>{children}</ThemeProvider>;
+  const { mode, initTheme } = useThemeStore();
+
+  useEffect(() => {
+    initTheme();
+  }, [initTheme]);
+
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.setAttribute('data-theme', mode);
+      document.documentElement.style.colorScheme = mode;
+    }
+  }, [mode]);
+
+  const theme = mode === 'dark' ? darkTheme : lightTheme;
+
+  return <ThemeProvider theme={theme}>{children}</ThemeProvider>;
 }

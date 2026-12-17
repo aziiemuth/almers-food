@@ -23,11 +23,7 @@ const Container = styled.div`
 const HeaderSection = styled.section`
   padding: 48px 0 48px;
   border-bottom: 1px solid ${({ theme }) => theme.colors.border};
-  background: radial-gradient(
-    circle at 78% 35%,
-    rgba(245, 213, 160, 0.1) 0%,
-    rgba(5, 5, 5, 0) 62%
-  );
+  background: ${({ theme }) => theme.colors.headerGlow};
 
   @media (max-width: 768px) {
     padding: 28px 0 36px;
@@ -79,7 +75,7 @@ const PhotoFrame = styled.div`
   border-radius: ${({ theme }) => theme.radius.md};
   overflow: hidden;
   border: 1px solid ${({ theme }) => theme.colors.border};
-  background: #0d0b09;
+  background: ${({ theme }) => theme.colors.surface};
 `;
 
 const Vignette = styled.div`
@@ -262,8 +258,8 @@ const TimelineEntry = styled.div`
 const WarmContrastBand = styled.section`
   padding: clamp(4rem, 7vw, 6.5rem) 0;
   background: ${({ theme }) => theme.colors.warmAmberBand};
-  border-top: 1px solid rgba(245, 213, 160, 0.22);
-  border-bottom: 1px solid rgba(245, 213, 160, 0.22);
+  border-top: 1px solid ${({ theme }) => theme.colors.border};
+  border-bottom: 1px solid ${({ theme }) => theme.colors.border};
 `;
 
 const PrinciplesGrid = styled.div`
@@ -376,6 +372,22 @@ const MetaBadges = styled.div`
 `;
 
 /* ===== CTA FOOTER BAND ===== */
+const AccordionChevron = styled(ChevronDown)`
+  color: ${({ theme }) => theme.colors.primary};
+  flex-shrink: 0;
+  transition: transform 0.25s ease;
+`;
+
+const PrinciplesContainer = styled.div`
+  border-top: 1px solid ${({ theme }) => theme.colors.border};
+`;
+
+const CTADesc = styled.p`
+  color: ${({ theme }) => theme.colors.textSecondary};
+  font-size: 0.94rem;
+  max-width: 50ch;
+`;
+
 const CTACard = styled.div`
   background: ${({ theme }) => theme.colors.surfaceElevated};
   border: 1px solid ${({ theme }) => theme.colors.border};
@@ -615,13 +627,10 @@ export default function TentangPage() {
                           <AccordionMeta>{item.badge}</AccordionMeta>
                           <AccordionHeading>{item.title}</AccordionHeading>
                         </span>
-                        <ChevronDown
+                        <AccordionChevron
                           size={18}
                           style={{
                             transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                            transition: 'transform 0.25s ease',
-                            color: '#F5D5A0',
-                            flexShrink: 0,
                           }}
                           aria-hidden="true"
                         />
@@ -675,7 +684,7 @@ export default function TentangPage() {
             </AnimatedSection>
 
             <AnimatedSection delay={0.1}>
-              <div style={{ borderTop: '1px solid rgba(245, 213, 160, 0.16)' }}>
+              <PrinciplesContainer>
                 {principles.map((p, idx) => (
                   <AnimatedSection key={p.title} delay={idx * 0.1}>
                     <PrincipleRow>
@@ -684,7 +693,7 @@ export default function TentangPage() {
                     </PrincipleRow>
                   </AnimatedSection>
                 ))}
-              </div>
+              </PrinciplesContainer>
             </AnimatedSection>
           </PrinciplesGrid>
         </Container>
@@ -750,10 +759,10 @@ export default function TentangPage() {
               <SectionTitle style={{ fontSize: 'clamp(1.6rem, 3vw, 2.2rem)', marginBottom: 6 }}>
                 Siap Memesan untuk Stok Rumah Anda?
               </SectionTitle>
-              <p style={{ color: '#D6C9B4', fontSize: '0.94rem', maxWidth: '50ch' }}>
+              <CTADesc>
                 Pilih menu di katalog atau hubungi kami langsung melalui WhatsApp untuk menanyakan
                 stok hari ini.
-              </p>
+              </CTADesc>
             </div>
             <CTAActions>
               <PrimaryCTA

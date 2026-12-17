@@ -8,9 +8,9 @@ import { MapPin, Phone, Clock } from 'lucide-react';
 import { FaWhatsapp, FaInstagram } from 'react-icons/fa';
 
 const FooterRoot = styled.footer`
-  background: linear-gradient(180deg, #120C07 0%, #050505 100%);
+  background: ${({ theme }) => theme.colors.footerBg};
   border-top: 1px solid ${({ theme }) => theme.colors.border};
-  color: ${({ theme }) => theme.colors.textSecondary};
+  color: ${({ theme }) => theme.colors.footerText};
   padding: 64px 24px 32px;
 
   @media (max-width: 768px) {
@@ -208,22 +208,23 @@ const MonoLocation = styled.span`
   color: ${({ theme }) => theme.colors.textMuted};
 `;
 
+const LogoBadge = styled.div`
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1.5px solid ${({ theme }) => theme.colors.primary};
+  background: ${({ theme }) => theme.colors.surface};
+  flex-shrink: 0;
+`;
+
 export default function Footer() {
   return (
     <FooterRoot>
       <FooterGrid>
         <BrandZone>
           <BrandHead>
-            <div
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: '50%',
-                overflow: 'hidden',
-                border: '1.5px solid #F5D5A0',
-                flexShrink: 0,
-              }}
-            >
+            <LogoBadge>
               <Image
                 src="/logo.svg"
                 alt="Logo Almers Food"
@@ -231,7 +232,7 @@ export default function Footer() {
                 height={40}
                 style={{ objectFit: 'contain' }}
               />
-            </div>
+            </LogoBadge>
             <BrandName>
               Almers <span>Food</span>
             </BrandName>

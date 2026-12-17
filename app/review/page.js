@@ -23,11 +23,7 @@ const Container = styled.div`
 const PageHeader = styled.section`
   padding: 48px 0 36px;
   border-bottom: 1px solid ${({ theme }) => theme.colors.border};
-  background: radial-gradient(
-    circle at 75% 25%,
-    rgba(245, 213, 160, 0.09) 0%,
-    rgba(5, 5, 5, 0) 60%
-  );
+  background: ${({ theme }) => theme.colors.headerGlow};
 
   @media (max-width: 768px) {
     padding: 28px 0 24px;
@@ -207,6 +203,33 @@ const SessionList = styled.div`
   gap: 14px;
 `;
 
+const SessionReviewer = styled.p`
+  font-weight: 600;
+  color: ${({ theme }) => theme.colors.text};
+  font-size: 0.94rem;
+  margin-bottom: 4px;
+`;
+
+const SessionBody = styled.p`
+  color: ${({ theme }) => theme.colors.textSecondary};
+  font-size: 0.9rem;
+  line-height: 1.6;
+`;
+
+const BannerTitle = styled.h2`
+  font-family: ${({ theme }) => theme.fonts.display};
+  font-size: clamp(1.6rem, 3vw, 2.25rem);
+  font-weight: 700;
+  color: ${({ theme }) => theme.colors.text};
+  margin-bottom: 6px;
+`;
+
+const BannerDesc = styled.p`
+  color: ${({ theme }) => theme.colors.textSecondary};
+  font-size: 0.94rem;
+  max-width: 52ch;
+`;
+
 const SessionReviewCard = styled.article`
   padding: 18px;
   border-radius: ${({ theme }) => theme.radius.md};
@@ -342,7 +365,7 @@ const BottomBanner = styled.section`
 
 const BannerBox = styled.div`
   background: ${({ theme }) => theme.colors.warmAmberBand};
-  border: 1px solid rgba(245, 213, 160, 0.22);
+  border: 1px solid ${({ theme }) => theme.colors.border};
   border-radius: ${({ theme }) => theme.radius.md};
   padding: 36px;
   display: flex;
@@ -440,19 +463,8 @@ export default function ReviewPage() {
                         <SessionMeta>
                           PRATINJAU TERKIRIM KE WA · {item.rating}/5 · {item.product.toUpperCase()}
                         </SessionMeta>
-                        <p
-                          style={{
-                            fontWeight: 600,
-                            color: '#FFF8E7',
-                            fontSize: '0.94rem',
-                            marginBottom: 4,
-                          }}
-                        >
-                          {item.name}
-                        </p>
-                        <p style={{ color: '#D6C9B4', fontSize: '0.9rem', lineHeight: 1.6 }}>
-                          &ldquo;{item.text}&rdquo;
-                        </p>
+                        <SessionReviewer>{item.name}</SessionReviewer>
+                        <SessionBody>&ldquo;{item.text}&rdquo;</SessionBody>
                       </SessionReviewCard>
                     ))}
                   </SessionList>
@@ -572,20 +584,10 @@ export default function ReviewPage() {
         <Container>
           <BannerBox>
             <div>
-              <h2
-                style={{
-                  fontFamily: "var(--font-cormorant), 'Cormorant', Georgia, serif",
-                  fontSize: 'clamp(1.6rem, 3vw, 2.25rem)',
-                  fontWeight: 700,
-                  color: '#FFF8E7',
-                  marginBottom: 6,
-                }}
-              >
-                Ingin Mencoba Menu Almers Food?
-              </h2>
-              <p style={{ color: '#D6C9B4', fontSize: '0.94rem', maxWidth: '52ch' }}>
+              <BannerTitle>Ingin Mencoba Menu Almers Food?</BannerTitle>
+              <BannerDesc>
                 Lihat seluruh daftar harga dan isi kemasan langsung di halaman katalog.
-              </p>
+              </BannerDesc>
             </div>
             <CatalogLink href="/katalog">
               <ShoppingBag size={17} aria-hidden="true" />

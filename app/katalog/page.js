@@ -39,11 +39,7 @@ const Container = styled.div`
 const PageHeader = styled.section`
   padding: 48px 0 36px;
   border-bottom: 1px solid ${({ theme }) => theme.colors.border};
-  background: radial-gradient(
-    circle at 82% 20%,
-    rgba(245, 213, 160, 0.09) 0%,
-    rgba(5, 5, 5, 0) 60%
-  );
+  background: ${({ theme }) => theme.colors.headerGlow};
 
   @media (max-width: 768px) {
     padding: 28px 0 24px;
@@ -291,7 +287,7 @@ const ProductImageFrame = styled.div`
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
-  background: #0d0b09;
+  background: ${({ theme }) => theme.colors.surface};
   overflow: hidden;
 `;
 
@@ -613,6 +609,11 @@ const TotalRow = styled.div`
   margin-top: 12px;
   border-top: 1px solid ${({ theme }) => theme.colors.border};
   border-bottom: 1px solid ${({ theme }) => theme.colors.border};
+`;
+
+const TotalLabel = styled.span`
+  font-size: 0.92rem;
+  color: ${({ theme }) => theme.colors.textSecondary};
 `;
 
 const TotalPrice = styled.span`
@@ -1004,7 +1005,7 @@ function KatalogContent() {
           </ClearCartBtn>
 
           <TotalRow>
-            <span style={{ fontSize: '0.92rem', color: '#D6C9B4' }}>Total Pesanan</span>
+            <TotalLabel>Total Pesanan</TotalLabel>
             <TotalPrice>{formatRupiah(totalAmount)}</TotalPrice>
           </TotalRow>
 

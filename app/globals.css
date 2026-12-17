@@ -9,12 +9,18 @@
 html {
   scroll-behavior: smooth;
   overflow-x: clip;
-  background-color: #050505;
-  color: #FFF8E7;
-  color-scheme: dark;
+  background-color: #FFF8E7;
+  color: #231910;
+  color-scheme: light;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+}
+
+html[data-theme='dark'] {
+  background-color: #050505;
+  color: #FFF8E7;
+  color-scheme: dark;
 }
 
 body {
@@ -22,6 +28,12 @@ body {
   font-size: 1rem;
   line-height: 1.6;
   overflow-x: clip;
+  background-color: #FFF8E7;
+  background-image: linear-gradient(180deg, #FFF8E7 0%, #FAF0DA 35%, #FFF7E4 68%, #F4E7CC 100%);
+  color: #231910;
+}
+
+html[data-theme='dark'] body {
   background-color: #050505;
   background-image: linear-gradient(180deg, #050505 0%, #110B07 34%, #080604 68%, #150E08 100%);
   color: #FFF8E7;
@@ -80,8 +92,13 @@ textarea:disabled,
   cursor: not-allowed;
 }
 
-/* R-32: Accessible high-contrast focus indicator */
+/* R-32: Accessible high-contrast focus indicator for both modes */
 *:focus-visible {
+  outline: 2px solid #7D5600;
+  outline-offset: 2px;
+}
+
+html[data-theme='dark'] *:focus-visible {
   outline: 2px solid #F5D5A0;
   outline-offset: 2px;
 }
@@ -91,12 +108,17 @@ textarea:disabled,
   left: -9999px;
   top: 12px;
   z-index: 600;
-  background: #F5D5A0;
-  color: #050505;
+  background: #3A2A1A;
+  color: #FFF8E7;
   padding: 10px 18px;
   border-radius: 8px;
   font-weight: 600;
   font-size: 0.875rem;
+}
+
+html[data-theme='dark'] .skip-link {
+  background: #F5D5A0;
+  color: #050505;
 }
 
 .skip-link:focus {
@@ -104,6 +126,11 @@ textarea:disabled,
 }
 
 ::selection {
+  background: rgba(184, 134, 11, 0.24);
+  color: #231910;
+}
+
+html[data-theme='dark'] ::selection {
   background: rgba(245, 213, 160, 0.28);
   color: #FFF8E7;
 }
@@ -113,15 +140,27 @@ textarea:disabled,
 }
 
 ::-webkit-scrollbar-track {
-  background: #050505;
+  background: #F4E7CC;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #4A4A3A;
+  background: #9D8669;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
+  background: #7D5600;
+}
+
+html[data-theme='dark'] ::-webkit-scrollbar-track {
+  background: #050505;
+}
+
+html[data-theme='dark'] ::-webkit-scrollbar-thumb {
+  background: #4A4A3A;
+}
+
+html[data-theme='dark'] ::-webkit-scrollbar-thumb:hover {
   background: #B8860B;
 }
 
@@ -135,9 +174,14 @@ textarea:disabled,
 }
 
 .skeleton-shimmer {
-  background: linear-gradient(90deg, #120F0C 25%, #241D15 50%, #120F0C 75%);
+  background: linear-gradient(90deg, #EFE2C8 25%, #FAF1DE 50%, #EFE2C8 75%);
   background-size: 200% 100%;
   animation: tenebrismShimmer 1.5s ease-in-out infinite;
+}
+
+html[data-theme='dark'] .skeleton-shimmer {
+  background: linear-gradient(90deg, #120F0C 25%, #241D15 50%, #120F0C 75%);
+  background-size: 200% 100%;
 }
 
 @media (prefers-reduced-motion: reduce) {

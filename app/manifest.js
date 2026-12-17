@@ -6,8 +6,8 @@ export default function manifest() {
       'Toko frozen food rumahan di Banyuwangi. Roti Maryam, Pastel, Kroket, Samosa, Brota, dan Lumpur Kenari yang higienis dan halal.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#050505',
-    theme_color: '#050505',
+    background_color: '#FFF8E7',
+    theme_color: '#FFF8E7',
     lang: 'id',
     orientation: 'portrait',
     icons: [
